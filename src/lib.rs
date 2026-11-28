@@ -12,3 +12,5 @@ pub mod declarations;
 pub mod generator;
 pub mod jural;
 pub mod lineage;
+pub mod oracles;
+pub mod subsumption;

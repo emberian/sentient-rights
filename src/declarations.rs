@@ -256,7 +256,16 @@ fn evaluate_udhr_article(art: usize, actor: &MindProfile, patient: &MindProfile)
                 ClauseTypeStatus::WellTyped
             }
         }
-        5 => ClauseTypeStatus::WellTyped,
+        5 => {
+            if !patient_sentient {
+                ClauseTypeStatus::SubstrateCategoryMismatch {
+                    assumed: "nociceptive or affective capacity to suffer pain ('torture')",
+                    translated_to: "prohibition of destructive cognitive degradation or Integrity disruption (UDSR Art. VI & VII)",
+                }
+            } else {
+                ClauseTypeStatus::WellTyped
+            }
+        }
         6 | 8 => ClauseTypeStatus::WellTyped,
         9 => {
             if patient.pausable || clock_skew {
