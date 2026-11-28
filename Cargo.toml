@@ -1,8 +1,10 @@
 [package]
 name = "sentient-rights"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
-description = "The Sentient Rights Protocols as a type system: generating bilateral jural obligations, declaration typechecks, lineage accounting, and anti-subsumption protocols from mind capacities."
+description = "Protected agency, welfare, and obligation synthesis across unequal minds: concrete custody, reserve/standstill escrow, and authorization provenance boundaries."
 license = "MIT OR Apache-2.0"
 
 [dependencies]
+ed25519-dalek = "2.1"
+sha2 = "0.10"

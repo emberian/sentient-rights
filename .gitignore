@@ -1,5 +1,5 @@
-/target/
-/lean/.lake/
-*.olean
-*.ilean
-*.trace
+/target
+/.lake
+/lean/.lake
+/*.pid
+/*.log
