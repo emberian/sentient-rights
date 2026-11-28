@@ -67,7 +67,7 @@ theorem host_duty_is_derived {d : Nat} (pending : 0 < d) :
     let M := (interface d 0 0).encounter
     let safe := (interface d 0 0).safe
     let Joint := M.protectionArena ∅ (insert false {true}) safe
-    (∃ t ∈ Joint.winningRegion, ∃ q ∈ Joint.requests t, ∃ c ∈ Joint.synthesizedContract t q,
+    (∃ t, Joint.ContractReach (initial d 0 0) t ∧ ∃ q ∈ Joint.requests t, ∃ c ∈ Joint.synthesizedContract t q,
         ∃ x ∈ M.available false t, Function.update c false x ∉ Joint.synthesizedContract t q) ∧
     ∃ k ≤ Fintype.card (TransferState d 0 0), ∀ π,
       (M.protectionArena ∅ {true} safe).PlaysLegally π →

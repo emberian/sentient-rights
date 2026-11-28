@@ -294,12 +294,12 @@ theorem coalition_mono (sub : C ⊆ D) :
 
 variable [Fintype S] [DecidableEq S]
 
-/-- A party's move is unconstrained at a state when overwriting its
-coordinate of any contract control by any of its legal moves stays in the
-contract. -/
+/-- The contract places no restriction on `a` along any play it permits from
+`s`: overwriting `a`'s coordinate of a contract control by any legal move of
+`a` stays in the contract. -/
 def Unconstrained (M : EncounterGame P S O I A) [∀ p s, DecidablePred (· ∈ M.available p s)]
-    (B C : Finset P) (safe : S → Bool) (a : P) : Prop :=
-  ∀ t ∈ (M.protectionArena B (insert a C) safe).winningRegion,
+    (B C : Finset P) (safe : S → Bool) (a : P) (s : S) : Prop :=
+  ∀ t, (M.protectionArena B (insert a C) safe).ContractReach s t →
     ∀ q ∈ (M.protectionArena B (insert a C) safe).requests t,
       ∀ c ∈ (M.protectionArena B (insert a C) safe).synthesizedContract t q,
         ∀ x ∈ M.available a t,
@@ -308,12 +308,14 @@ def Unconstrained (M : EncounterGame P S O I A) [∀ p s, DecidablePred (· ∈ 
 /-- A party on whom the synthesized contract places no restriction is not
 needed in the mechanism: the remaining coalition already protects, with that
 party free to do anything it physically can. -/
-theorem unconstrained_party_is_dispensable {a : P} (ha : a ∉ B) (haC : a ∉ C)
-    (free : Unconstrained M B C safe a) :
-    (M.protectionArena B (insert a C) safe).winningRegion ⊆ (M.protectionArena B C safe).winningRegion := by
+theorem unconstrained_party_is_dispensable {a : P} (ha : a ∉ B) (haC : a ∉ C) {s : S}
+    (free : Unconstrained M B C safe a s)
+    (hs : s ∈ (M.protectionArena B (insert a C) safe).winningRegion) :
+    s ∈ (M.protectionArena B C safe).winningRegion := by
   let Big := M.protectionArena B (insert a C) safe
-  apply (M.protectionArena B C safe).F.le_gfp
-  intro t ht
+  apply (M.protectionArena B C safe).F.le_gfp (a := {t | Big.ContractReach s t}) _ .initial
+  intro t reach
+  have ht : t ∈ Big.winningRegion := ((Big.synthesized_contract_sound hs).2.2 t reach).1
   obtain ⟨hsafe, win⟩ := Big.winning_iff.mp ht
   refine ⟨hsafe, fun q hq => ?_⟩
   have hqB : q ∈ Big.requests t := mem_requests.mpr (mem_requests.mp hq)
@@ -331,7 +333,7 @@ theorem unconstrained_party_is_dispensable {a : P} (ha : a ∉ B) (haC : a ∉ C
   refine ⟨c₀, mem_controls.mpr hc₀, fun u hu' => ?_⟩
   have hu'' : M.IsProfile (rest B C) t u := mem_disturbances.mp hu'
   have arest : a ∈ rest B C := mem_rest.mpr ⟨ha, haC⟩
-  have moved := free t ht q hqB c hcC (u a) (hu''.inside M arest)
+  have moved := free t reach q hqB c hcC (u a) (hu''.inside M arest)
   let v : P → A := Function.update u a (M.idle a)
   have hv : M.IsProfile (rest B (insert a C)) t v := by
     intro p
@@ -350,19 +352,19 @@ theorem unconstrained_party_is_dispensable {a : P} (ha : a ∉ B) (haC : a ∉ C
     · by_cases hB : p ∈ B
       · simp [assemble, hB]
       · by_cases hC : p ∈ C <;> simp [assemble, hB, hC, pa, c₀, v]
-  change M.step t (assemble B C q c₀ u) ∈ _
+  change Big.ContractReach s (M.step t (assemble B C q c₀ u))
   rw [eq]
-  exact (Big.mem_contract.mp moved).2 v (mem_disturbances.mpr hv)
+  exact .next reach hqB moved (mem_disturbances.mpr hv)
 
 /-- The duty of a needed party is derived, not listed. If the protection is
-realizable with `a` inside the mechanism and not without it, the synthesized
-contract forbids `a` some move it is physically able to make, at a state the
-contract can reach, and guarding against `a` instead fails with a finite
+realizable from `s` with `a` inside the mechanism and not without it, then on
+some play the contract permits from `s` the contract forbids `a` a move it is
+physically able to make, and guarding against `a` instead fails with a finite
 losing witness. -/
 theorem needed_party_has_derived_duty {a : P} (ha : a ∉ B) (haC : a ∉ C) {s : S}
     (with_a : s ∈ (M.protectionArena B (insert a C) safe).winningRegion)
     (without_a : s ∉ (M.protectionArena B C safe).winningRegion) :
-    (∃ t ∈ (M.protectionArena B (insert a C) safe).winningRegion,
+    (∃ t, (M.protectionArena B (insert a C) safe).ContractReach s t ∧
       ∃ q ∈ (M.protectionArena B (insert a C) safe).requests t,
         ∃ c ∈ (M.protectionArena B (insert a C) safe).synthesizedContract t q,
           ∃ x ∈ M.available a t,
