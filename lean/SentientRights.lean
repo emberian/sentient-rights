@@ -12,5 +12,7 @@ public import SentientRights.Synthesis.Duties
 public import SentientRights.Refinement.Alternating
 public import SentientRights.Refinement.Transfer
 public import SentientRights.ConsentAndBounds.EpistemicConsent
-public import SentientRights.ConsentAndBounds.ShadowAndCustody
+public import SentientRights.ConsentAndBounds.ConsentGame
+public import SentientRights.ConsentAndBounds.Shadow
+public import SentientRights.Realization.Custody
 public import SentientRights.ConsentAndBounds.CopyAndIncompleteness
