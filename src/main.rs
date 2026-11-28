@@ -1,3 +1,4 @@
+use sentient_rights::contract::{self, Arena};
 use sentient_rights::custody::{
     CustodyError, Endpoint, WorkBudget, run_custodial_transfer, run_mediated_observation_audit,
     run_supported_agency_contestation,
@@ -110,7 +111,16 @@ fn main() -> Result<(), CustodyError> {
     let short = run_custodial_transfer(7, 3, 4)
         .err()
         .ok_or(CustodyError::UnexpectedAcceptance)?;
-    println!("  Short reserve | {short:?}");
+    println!("  Short reserve | {short}");
+    println!("  Derivation from the Lean artifact, addressed to the parties:");
+    let derivation = contract::load(&Arena::Transfer {
+        first_latency: 4,
+        second_latency: 0,
+        reserve: 3,
+    })?;
+    for sentence in derivation.explanation() {
+        println!("    {sentence}");
+    }
     let pool = ContinuationPool::new(7);
     let _first = pool.allocate_transfer_reserve(PartySigner::generate().id(), 4)?;
     let second = pool

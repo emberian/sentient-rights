@@ -370,7 +370,7 @@ fn overlapping_reservations_compete_atomically_for_the_same_units() {
         assert_eq!(winners.len(), 1);
         assert_eq!(pool.withdraw_all_unreserved(), 3);
         let mut lease = winners.pop().unwrap();
-        lease.consume_tick().unwrap();
+        lease.consume(1).unwrap();
         assert_eq!(pool.supply().locked_escrow_supply, 3);
         drop(lease);
         assert_eq!(
@@ -388,7 +388,8 @@ fn overlapping_reservations_compete_atomically_for_the_same_units() {
 #[test]
 fn standstill_observes_the_exact_clock_boundary_and_one_shot_refusal() {
     let [g, h] = std::array::from_fn(|_| PartySigner::generate());
-    let propose = || StandstillEscrow::propose(g.id(), h.id(), STATE, [8; 32], 5, 1000, 2).unwrap();
+    let propose =
+        || StandstillEscrow::propose(g.id(), h.id(), STATE, [8; 32], 5, 1000, 2, 2000).unwrap();
     let mut vetoed = propose();
     let p = vetoed.pending().unwrap();
     assert_eq!(p.earliest_commit_tick, 2005);
@@ -406,6 +407,10 @@ fn standstill_observes_the_exact_clock_boundary_and_one_shot_refusal() {
     );
     let yes = PatientRefusal::sign(&g, &p);
     vetoed.refuse(2004, &yes).unwrap();
+    // In the arena a refusal takes effect once the patient has had both
+    // rounds. Until then it is lodged and no commitment can pass it.
+    assert!(vetoed.refusal_lodged());
+    assert_eq!(vetoed.decision(), Decision::Pending(p));
     assert_eq!(vetoed.commit(2005), Err(EscrowError::Resolved));
     assert_eq!(vetoed.decision(), Decision::Refused);
     let mut committed = propose();
@@ -413,21 +418,44 @@ fn standstill_observes_the_exact_clock_boundary_and_one_shot_refusal() {
         committed.refuse(5, &yes),
         Err(EscrowError::InvalidSignature)
     );
+    assert!(!committed.refusal_lodged());
     let correct = PatientRefusal::sign(&g, &committed.pending().unwrap());
     assert_eq!(
-        committed.refuse(2005, &correct),
-        Err(EscrowError::WindowClosed)
+        committed.commit(2004),
+        Err(EscrowError::PrematureFastTickCommit)
     );
     assert_eq!(committed.commit(2005), Ok([8; 32]));
+    assert_eq!(committed.refuse(2005, &correct), Err(EscrowError::Resolved));
     assert_eq!(committed.commit(2006), Err(EscrowError::Resolved));
-    for (t, k, r, err) in [
-        (0, 0, 1, EscrowError::InvalidClock),
-        (0, 1, 0, EscrowError::InvalidClock),
-        (1, u64::MAX, 1, EscrowError::ClockOverflow),
-        (0, u64::MAX, 2, EscrowError::ClockOverflow),
+    assert_eq!(committed.decision(), Decision::Committed([8; 32]));
+    // At the boundary tick the arena processes a refusal before a commitment.
+    let mut boundary = propose();
+    let at_boundary = PatientRefusal::sign(&g, &boundary.pending().unwrap());
+    boundary.refuse(2005, &at_boundary).unwrap();
+    assert_eq!(boundary.decision(), Decision::Refused);
+    assert_eq!(boundary.commit(2005), Err(EscrowError::Resolved));
+    // The window stays full however long the proposer waits.
+    let mut patient_silent = propose();
+    assert_eq!(patient_silent.commit(u64::MAX), Ok([8; 32]));
+    for (t, k, r, w, err) in [
+        (0, 0, 1, 1, EscrowError::InvalidClock),
+        (0, 1, 0, 1, EscrowError::InvalidClock),
+        (1, u64::MAX, 1, u64::MAX, EscrowError::ClockOverflow),
+        (
+            0,
+            3,
+            2,
+            5,
+            EscrowError::InadequateWindow {
+                kappa: 3,
+                rounds: 2,
+                window: 5,
+                witness_rounds: 6,
+            },
+        ),
     ] {
         assert_eq!(
-            StandstillEscrow::propose(g.id(), h.id(), STATE, STATE, t, k, r).err(),
+            StandstillEscrow::propose(g.id(), h.id(), STATE, STATE, t, k, r, w).err(),
             Some(err)
         );
     }
@@ -519,7 +547,10 @@ fn custodial_transfer_authenticates_orders_and_continues_at_the_receiver() {
         run_custodial_transfer(7, 3, 4).unwrap_err(),
         CustodyError::InadequateReserve {
             required: 4,
-            reserved: 3
+            reserved: 3,
+            witness_rounds: 5,
+            adversary_request: "10".to_owned(),
+            adversary_reply: "0".to_owned(),
         }
     );
     let instant = run_custodial_transfer(2, 0, 0).unwrap();
@@ -632,7 +663,10 @@ fn short_or_misbound_lease_cannot_start_handover() {
         gate.submit(&TransferOrder::sign(gate.offer(), OrderKind::Begin, &g)),
         Err(CustodyError::InadequateReserve {
             required: 4,
-            reserved: 3
+            reserved: 3,
+            witness_rounds: 5,
+            adversary_request: "10".to_owned(),
+            adversary_reply: "0".to_owned(),
         })
     );
     assert_eq!(
@@ -659,7 +693,8 @@ fn advocate_cannot_self_deal_replay_or_act_after_revocation() {
     l.recognize(g.id()).unwrap();
     let support = SupportAdvocate::designate(&mut l, &g, a.id(), STATE, 1, 4).unwrap();
     let conflict = SupportAdvocate::designate(&mut l, &g, h.id(), STATE, 2, 4).unwrap();
-    let propose = || StandstillEscrow::propose(g.id(), h.id(), STATE, [8; 32], 0, 1000, 2).unwrap();
+    let propose =
+        || StandstillEscrow::propose(g.id(), h.id(), STATE, [8; 32], 0, 1000, 2, 2000).unwrap();
     let mut escrow = propose();
     let pending = escrow.pending().unwrap();
     let valid = support.refusal(&a, pending, 0);
