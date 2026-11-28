@@ -23,6 +23,17 @@ In Orion's Arm the Sentient Rights Protocols are a metadocument: not a single li
   - [`src/econometrics.rs`](src/econometrics.rs): relativistic Krugman `(1+r)^{2N}` price wedges and light-cone contract viability integrated with `LineageLedger` forks and sterile Foundations (`Find 52`).
 - [`START.md`](START.md) & [`TERMINAL.md`](TERMINAL.md): problem statement and session entry instructions.
 
+## What Is Proved vs. What Is Still a Model
+
+To keep claims exact rather than letting scaffolded pieces masquerade as finished infrastructure:
+
+- **Machine-checked in Lean 4 (`0 sorry`, `0` custom axioms):** the capability well-formedness rules, the Hohfeldian correlative/opposite involutions, universal non-subsumption and first-/second-order Hohfeldian non-contradiction across all 21 actions and 3 ontologies, cross-$S$ merge-consent vitiation, Inniss's selflessness/sterility biconditional on the modeled self-application pair, abstract binary fork-weight conservation, arbitrary-trace classical white-box host indistinguishability, algebraic non-orthogonal no-cloning, the single-step Vingean simplex safety wrapper, and universal anti-laundering across delegated tools.
+- **Still modeled / next to harden:**
+  1. **Parallel twin vs. single-source kernel:** `lean/SentientRights.lean` and `src/{capacities,jural,generator}.rs` are currently two implementations pinned together by a >140,000-judgement FNV-1a differential check (`tests/lean_rust_equiv.rs`), not yet a single `@[export]` Lean kernel called over FFI; `LineageLedger`'s merges, liabilities, and voluntary mortality live in Rust tests rather than Lean proofs.
+  2. **Declarations as Rust case-dispatch vs. a compiled deontic IR:** `src/declarations.rs` evaluates the 30 UDHR and 14 UDSR articles via explicit per-article Rust predicates and prose repair notes; compiling arbitrary statutory/charter clauses from a decidable deontic AST (with automated counterexample-mind synthesis) is the natural next step.
+  3. **Symmetric/cleartext crypto stand-ins in protocol traces:** `src/subsumption.rs` models hardware quotes with symmetric `HMAC-SHA256` and classical hash-ratchet preimages (standing in for asymmetric SEV-SNP / TDX / post-quantum threshold attestation), `check_merge_consent` takes a bare `Option<u8>` fiduciary level rather than a signed sterile-fiduciary certificate, and `src/quantum_unclonable.rs` verifies exact `2^n` subspace-coset quantum statevectors against an in-memory `CosetVerificationKey` rather than an obfuscated (`iO`/LWE) coset membership circuit.
+  4. **Self-reported vs. host-derived simplex projections & fixed oracle cutoffs:** `src/ascension.rs` projects `RefinedAction` fields directly rather than deriving jural effects from host capability invocations, and `src/oracles.rs` uses fixed sample/percentage thresholds rather than an anytime-valid sequential martingale ($e$-process) bound.
+
 ## Building, Proving, and Running
 
 ```sh
