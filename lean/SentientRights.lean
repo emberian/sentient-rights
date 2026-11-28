@@ -5,6 +5,8 @@ public import SentientRights.Core.LegalState
 public import SentientRights.Core.Constitution
 public import SentientRights.Synthesis.Finite
 public import SentientRights.Synthesis.Contracts
+public import SentientRights.Synthesis.Coalition
+public import SentientRights.Synthesis.Knowledge
 public import SentientRights.Refinement.Alternating
 public import SentientRights.ConsentAndBounds.EpistemicConsent
 public import SentientRights.ConsentAndBounds.ShadowAndCustody
