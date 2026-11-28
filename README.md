@@ -21,6 +21,7 @@ In Orion's Arm the Sentient Rights Protocols are a metadocument: not a single li
   - [`src/tribemind.rs`](src/tribemind.rs): Protocols of Tribehood enforcing member sovereignty, light-lag coherence bounds, alone-time quorums, and Shamir-gated clean fission (`Find 42`).
   - [`src/cyberdemocracy.rs`](src/cyberdemocracy.rs): endogenous-preference governance dynamics showing silent dead-zone polarization vs. minimal SRP-compliant agenda provocation (`Find 56`).
   - [`src/econometrics.rs`](src/econometrics.rs): relativistic Krugman `(1+r)^{2N}` price wedges and light-cone contract viability integrated with `LineageLedger` forks and sterile Foundations (`Find 52`).
+- [`HORSESHIT.md`](HORSESHIT.md): unsparing catalog of every place where the current codebase still uses a twin, a hardcoded `match` arm, a symmetric/cleartext cryptographic stand-in, a self-reported simplex field, or a stipulated threshold, and what replaces each at root.
 - [`START.md`](START.md) & [`TERMINAL.md`](TERMINAL.md): problem statement and session entry instructions.
 
 ## What Is Proved vs. What Is Still a Model
