@@ -1,0 +1,7 @@
+name = "SentientRights"
+version = "0.1.0"
+defaultTargets = ["SentientRights"]
+
+[[lean_lib]]
+name = "SentientRights"
+srcDir = "."

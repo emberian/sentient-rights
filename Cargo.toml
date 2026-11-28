@@ -1,0 +1,8 @@
+[package]
+name = "sentient-rights"
+version = "0.1.0"
+edition = "2024"
+description = "The Sentient Rights Protocols as a type system: generating bilateral jural obligations, declaration typechecks, lineage accounting, and anti-subsumption protocols from mind capacities."
+license = "MIT OR Apache-2.0"
+
+[dependencies]
