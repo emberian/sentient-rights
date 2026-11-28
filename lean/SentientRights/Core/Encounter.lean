@@ -9,20 +9,16 @@ namespace SentientRights
 
 /-- A round resolves one move per party. Histories can be carried in the state;
 observations then select the part of that history available to each party. -/
-structure EncounterGame (Party State Obs SubjectId Move : Type*) where
+structure EncounterGame (Party State Obs Move : Type*) where
   available : Party → State → Set Move
   idle : Party → Move
   idle_available : ∀ p s, idle p ∈ available p s
   step : State → (Party → Move) → State
   obs : Party → State → Obs
-  stock : State → Nat
-  clock : Party → State → Nat
-  deadline : Party → State → Option Nat
-  subjects : State → Finset SubjectId
 
 namespace EncounterGame
 
-variable {P S O I A : Type*} (M : EncounterGame P S O I A)
+variable {P S O A : Type*} (M : EncounterGame P S O A)
 
 def Indistinguishable (p : P) (s t : S) := M.obs p s = M.obs p t
 

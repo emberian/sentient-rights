@@ -62,25 +62,17 @@ end Treaty
 input wire from each party, regardless of who undertakes the contract. -/
 structure ServiceInterface (S : Type*) where
   tick : S → Bool → Bool → S
-  stock : S → Nat
-  clock : Bool → S → Nat
-  deadline : Bool → S → Option Nat
-  subjects : S → Finset Nat
   safe : S → Bool
 
 namespace ServiceInterface
 variable {S : Type*} (E : ServiceInterface S)
 
-def encounter : EncounterGame Bool S S Nat Bool where
+def encounter : EncounterGame Bool S S Bool where
   available _ _ := Set.univ
   idle _ := false
   idle_available _ _ := trivial
   step s m := E.tick s (m true) (m false)
   obs _ := id
-  stock := E.stock
-  clock := E.clock
-  deadline := E.deadline
-  subjects := E.subjects
 
 def arena (cooperative : Bool) (dist : S → Finset Bool := fun _ => Finset.univ)
     (live : ∀ s, (dist s).Nonempty := by intro; exact Finset.univ_nonempty) :
@@ -151,8 +143,7 @@ def tick (s : TransferState d₁ d₂ R) (draw keep : Bool) : TransferState d₁
     s.served && (decide (s.charge = 0) || if draw then decide (s.charge ≤ s.balance.val) else s.online && keep)⟩
 
 def interface (d₁ d₂ R : Nat) : ServiceInterface (TransferState d₁ d₂ R) :=
-  ⟨tick, fun s => s.balance.val, fun _ s => max (d₁ - s.first.val) (d₂ - s.second.val),
-    fun _ _ => some (max d₁ d₂), fun _ => if d₂ = 0 then {0} else {0,1}, served⟩
+  ⟨tick, served⟩
 
 /-- Both indicated transfer requests have just arrived. A zero latency
 immediately hands that guest to its receiver. -/

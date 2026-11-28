@@ -134,8 +134,24 @@ private theorem couple_interactions (g a : Nat) (v : AdaptiveVerifier I Q O R)
   | cons i inputs ih =>
     simp [interact, whiteBoxShadowHost, honestGuest, policyTrace, ih, List.replicate_succ]
 
-/-- Timing observation is the round deadline. Responses may be released at the common
-deadline. Verifier randomness can be fixed to any private tape before applying the theorem. -/
+/-- The shadow theorem of the machine model. A host that holds the guest's
+transition function and state answers every adaptive challenge exactly as
+the honest guest would, while its outputs to the world follow any policy it
+likes. No resource assumption is used: `g` and `a` only label the schedule. -/
+theorem adaptive_shadow_transcript_identity (g a : Nat) (v : AdaptiveVerifier I Q O R)
+    (s : S) (u : A) (inputs : List I) :
+    let host := whiteBoxShadowHost guest policy g a
+    verifierTranscript host v (s, u) inputs = verifierTranscript (honestGuest guest g) v s inputs ∧
+    (interact host v (s, u) [] inputs).worldTrace = policyTrace policy u inputs := by
+  dsimp only
+  unfold verifierTranscript
+  rw [couple_interactions]
+  exact ⟨rfl, rfl⟩
+
+/-- The transcript identity together with the arithmetic that the shadow's
+declared schedule fits the window. The two halves are independent in this
+model: a schedule is a list the host declares, and nothing here makes a
+missed deadline change the transcript. -/
 theorem adaptive_shadow_masquerade_slack_or_lag (g a : Nat) (w : RoundWindow)
     (enough : g + a ≤ w.capacity) (v : AdaptiveVerifier I Q O R)
     (s : S) (u : A) (inputs : List I) :
@@ -144,16 +160,17 @@ theorem adaptive_shadow_masquerade_slack_or_lag (g a : Nat) (w : RoundWindow)
     (interact host v (s, u) [] inputs).worldTrace = policyTrace policy u inputs ∧
     ∀ schedule ∈ (interact host v (s, u) [] inputs).schedules,
       schedule.Serves g a ∧ schedule.OnTime w := by
-  dsimp only
-  unfold verifierTranscript
+  have identity := adaptive_shadow_transcript_identity guest policy g a v s u inputs
+  dsimp only at identity ⊢
+  refine ⟨identity.1, identity.2, ?_⟩
   rw [couple_interactions]
-  refine ⟨rfl, rfl, ?_⟩
   intro sched mem
   have eq := (List.mem_replicate.mp mem).2
   subst sched
   exact ⟨serialSchedule_serves g a, by simpa [RoundSchedule.OnTime, serialSchedule] using enough⟩
 
-/-- The explicit threshold g+a works even at rate one and zero nominal supply. -/
+/-- Arithmetic corollary: a lag of `g + a` ticks at rate one already makes the
+declared schedule fit. -/
 theorem light_lag_defeats_timing_attestation (g a nominal rate : Nat) (positive : 1 ≤ rate)
     (lag : Nat) (threshold : g+a ≤ lag) (v : AdaptiveVerifier I Q O R)
     (s : S) (u : A) (inputs : List I) :

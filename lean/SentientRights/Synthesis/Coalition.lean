@@ -10,7 +10,7 @@ public import Mathlib.Order.Extension.Well
 namespace SentientRights
 namespace EncounterGame
 
-variable {P S O I A : Type*} (M : EncounterGame P S O I A)
+variable {P S O A : Type*} (M : EncounterGame P S O A)
 variable [DecidableEq P]
 
 /-- A joint move in which the parties in `B` play `q`, those in `C` play `c`
@@ -138,13 +138,13 @@ theorem assemble_restrict (m : P → A) :
 /-- The semantic object the solver computes. The mechanism has a response rule
 that reads the state and the protected parties' current moves. It keeps the
 play safe against every legal behaviour of everyone outside the mechanism. -/
-inductive ProtReach (M : EncounterGame P S O I A) (B C : Finset P) (ρ : S → (P → A) → P → A) (s : S) :
+inductive ProtReach (M : EncounterGame P S O A) (B C : Finset P) (ρ : S → (P → A) → P → A) (s : S) :
     S → Prop
   | start : ProtReach M B C ρ s s
   | next {t m} : ProtReach M B C ρ s t → (∀ p, m p ∈ M.available p t) →
       (∀ p ∈ C, m p = ρ t (M.restrict B m) p) → ProtReach M B C ρ s (M.step t m)
 
-def Protects (M : EncounterGame P S O I A) (B C : Finset P) (safe : S → Bool) (s : S) : Prop :=
+def Protects (M : EncounterGame P S O A) (B C : Finset P) (safe : S → Bool) (s : S) : Prop :=
   ∃ ρ : S → (P → A) → P → A, (∀ t q, M.IsProfile C t (ρ t q)) ∧
     ∀ t, ProtReach M B C ρ s t → safe t = true
 
@@ -297,7 +297,7 @@ variable [Fintype S] [DecidableEq S]
 /-- The contract places no restriction on `a` along any play it permits from
 `s`: overwriting `a`'s coordinate of a contract control by any legal move of
 `a` stays in the contract. -/
-def Unconstrained (M : EncounterGame P S O I A) [∀ p s, DecidablePred (· ∈ M.available p s)]
+def Unconstrained (M : EncounterGame P S O A) [∀ p s, DecidablePred (· ∈ M.available p s)]
     (B C : Finset P) (safe : S → Bool) (a : P) (s : S) : Prop :=
   ∀ t, (M.protectionArena B (insert a C) safe).ContractReach s t →
     ∀ q ∈ (M.protectionArena B (insert a C) safe).requests t,

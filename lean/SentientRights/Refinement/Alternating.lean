@@ -8,12 +8,12 @@ public import Mathlib.Logic.Relation
 namespace SentientRights.Refinement
 open EncounterGame
 
-variable {P S T V O O' O'' I J K A B D L : Type*}
+variable {P S T V O O' O'' A B D L : Type*}
 
-def Admits (M : EncounterGame P S O I A) (C : Set P) (s : S) (a : P → A) :=
+def Admits (M : EncounterGame P S O A) (C : Set P) (s : S) (a : P → A) :=
   ∀ p ∈ C, a p ∈ M.available p s
 
-def Completes (M : EncounterGame P S O I A) (C : Set P) (s : S) (a m : P → A) :=
+def Completes (M : EncounterGame P S O A) (C : Set P) (s : S) (a m : P → A) :=
   (∀ p, m p ∈ M.available p s) ∧ ∀ p ∈ C, m p = a p
 
 /-- An observation-compatible AHKV witness. The coalition's move translator
@@ -21,7 +21,7 @@ is local to each player's observation. The responder sees both states and
 the completed target move; it is used to explain outcomes, never to play the
 target coalition. Labels identify the safety and target propositions to carry. -/
 structure AltSim (C : Set P) (R : S → T → Prop)
-    (M : EncounterGame P S O I A) (N : EncounterGame P T O' J B)
+    (M : EncounterGame P S O A) (N : EncounterGame P T O' B)
     (label : S → L) (label' : T → L) where
   read : P → T → S
   encode : P → T → A → B
@@ -37,7 +37,7 @@ structure AltSim (C : Set P) (R : S → T → Prop)
 
 namespace AltSim
 variable {C : Set P} {R : S → T → Prop} {H : T → V → Prop}
-  {M : EncounterGame P S O I A} {N : EncounterGame P T O' J B} {Z : EncounterGame P V O'' K D}
+  {M : EncounterGame P S O A} {N : EncounterGame P T O' B} {Z : EncounterGame P V O'' D}
   {l : S → L} {l' : T → L} {l'' : V → L}
 
 theorem alternating_step (f : AltSim C R M N l l') {s t} (r : R s t) :
@@ -46,7 +46,7 @@ theorem alternating_step (f : AltSim C R M N l l') {s t} (r : R s t) :
   intro a ha
   exact ⟨_, f.move_legal r a ha, fun m hm => ⟨_, (f.respond r a ha m hm).property⟩⟩
 
-def refl (C : Set P) (M : EncounterGame P S O I A) (l : S → L) : AltSim C Eq M M l l where
+def refl (C : Set P) (M : EncounterGame P S O A) (l : S → L) : AltSim C Eq M M l l where
   read _ := id
   encode _ _ := id
   read_uniform _ _ _ h := h
@@ -163,16 +163,12 @@ end AltSim
 
 /-- Public observation is the channel bit. The joint move itself is private.
 The guest owns coordinate true and the host owns coordinate false. -/
-def channel (resolve : (Bool → Bool) → Bool) : EncounterGame Bool Bool Bool Nat Bool where
+def channel (resolve : (Bool → Bool) → Bool) : EncounterGame Bool Bool Bool Bool where
   available _ _ := Set.univ
   idle _ := false
   idle_available _ _ := trivial
   step _ := resolve
   obs _ := id
-  subjects _ := {0}
-  stock _ := 1
-  clock _ _ := 0
-  deadline _ _ := none
 
 def G_subjectChoice := channel (fun m => m true)
 def G_hostConfiscated := channel (fun m => m false)
@@ -181,7 +177,7 @@ def G_redirect := channel (fun m => m true && !m false)
 
 def guest : Set Bool := {true}
 
-def publicTraces (M : EncounterGame Bool Bool Bool Nat Bool) : Set (Nat → Bool) :=
+def publicTraces (M : EncounterGame Bool Bool Bool Bool) : Set (Nat → Bool) :=
   {trace | ∃ (states : Nat → Bool) (joint : Nat → Bool → Bool), states 0 = false ∧
     (∀ n, trace n = M.obs true (states n)) ∧ ∀ n,
       (∀ p, joint n p ∈ M.available p (states n)) ∧ states (n+1) = M.step (states n) (joint n)}
@@ -230,7 +226,7 @@ theorem hidden_host_redirection_breaks_altSim (R : Bool → Bool → Prop) (init
 inductive Challenge | start | hidden (bit : Bool) | lost
   deriving DecidableEq
 
-def challenge : EncounterGame Bool Challenge Unit Nat Bool where
+def challenge : EncounterGame Bool Challenge Unit Bool where
   available _ _ := Set.univ
   idle _ := false
   idle_available _ _ := trivial
@@ -239,10 +235,6 @@ def challenge : EncounterGame Bool Challenge Unit Nat Bool where
     | .hidden b => if m true = b then .start else .lost
     | .lost => .lost
   obs _ _ := ()
-  subjects _ := {0}
-  stock _ := 1
-  clock _ _ := 0
-  deadline _ _ := none
 
 def answer (p : Bool) (s : Challenge) : Bool := match s with
   | .hidden b => b
@@ -275,7 +267,7 @@ theorem omniscient_vs_observation_uniform_separation :
     have lost : challenge.step (.hidden b) reply = .lost := by simp [challenge, wrong]
     exact inv .lost (lost ▸ h₂) rfl
 
-def visibleChallenge : EncounterGame Bool Challenge Challenge Nat Bool :=
+def visibleChallenge : EncounterGame Bool Challenge Challenge Bool :=
   { challenge with obs := fun _ => id }
 
 /-- On the identical plant the ordinary four-quantifier state test succeeds

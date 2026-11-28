@@ -10,8 +10,8 @@ open EncounterGame Contracts
 
 section Transport
 
-variable {P S T O O' I J A B L L' : Type*} [DecidableEq P] [Fintype P]
-  {M : EncounterGame P S O I A} {N : EncounterGame P T O' J B}
+variable {P S T O O' A B L L' : Type*} [DecidableEq P] [Fintype P]
+  {M : EncounterGame P S O A} {N : EncounterGame P T O' B}
   [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
   [∀ p s, DecidablePred (· ∈ M.available p s)] [∀ p t, DecidablePred (· ∈ N.available p t)]
 
@@ -42,16 +42,12 @@ end Transport
 
 /-- The ideal functionality of a transfer: `d` ticks of service happen, one
 per round, whatever anyone does. Nothing can go wrong in it. -/
-def idealTransfer (d : Nat) : EncounterGame Bool (Fin (d+1)) (Fin (d+1)) Nat Bool where
+def idealTransfer (d : Nat) : EncounterGame Bool (Fin (d+1)) (Fin (d+1)) Bool where
   available _ _ := Set.univ
   idle _ := false
   idle_available _ _ := trivial
   step k _ := TransferState.spend k 1
   obs _ := id
-  stock _ := 0
-  clock _ k := d - k.val
-  deadline _ _ := some d
-  subjects _ := {0}
 
 instance (d : Nat) (p : Bool) (k : Fin (d+1)) : DecidablePred (· ∈ (idealTransfer d).available p k) :=
   fun _ => isTrue trivial
