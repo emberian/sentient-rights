@@ -126,6 +126,8 @@ structure Constitution (S Q V : Type*) where
 /-- An installed common controller offers a nonempty menu for each promised
 request. All continuations must satisfy both bodies of applicable norms. -/
 structure TreatyEncounter (S Q C U V : Type*) where
+  idle : Q
+  ambient : U
   controls : S → Q → Set C
   step : S → Q → C → U → S
   facts : S → Q → Formula V
@@ -138,8 +140,23 @@ variable {S Q C U : Type*} (E : TreatyEncounter S Q C U V) (N K : Constitution S
 def Permitted (s : S) (q : Q) (t : S) :=
   ∀ x, (out1 N.rules (E.facts s q) x ∨ out1 K.rules (E.facts s q) x) → E.result t ∈ x
 
+def Protected (s : S) (q : Q) := q = E.idle ∨ N.protect s q ∨ K.protect s q
+
+omit [Fintype V] [DecidableEq V] in
+theorem permitted_iff_rules (s : S) (q : Q) (t : S) :
+    E.Permitted N K s q t ↔
+    (∀ r ∈ N.rules, E.facts s q ⊆ r.1 → E.result t ∈ r.2) ∧
+    (∀ r ∈ K.rules, E.facts s q ⊆ r.1 → E.result t ∈ r.2) := by
+  constructor
+  · intro h
+    exact ⟨fun r hr ha => h _ (Or.inl (fun _ hw => hw r hr ha)),
+      fun r hr ha => h _ (Or.inr (fun _ hw => hw r hr ha))⟩
+  · rintro ⟨hn, hk⟩ x (hx | hx)
+    · exact hx _ hn
+    · exact hx _ hk
+
 def viableStep (X : Set S) (s : S) :=
-  N.safe s ∧ K.safe s ∧ ∀ q, (N.protect s q ∨ K.protect s q) →
+  N.safe s ∧ K.safe s ∧ ∀ q, E.Protected N K s q →
     ∃ c ∈ E.controls s q, ∀ u, E.step s q c u ∈ X ∧ E.Permitted N K s q (E.step s q c u)
 
 def jointOperator : Set S →o Set S where
@@ -152,7 +169,7 @@ def jointOperator : Set S →o Set S where
 
 def CommonRealization (s : S) :=
   ∃ (X : Set S) (menu : S → Q → Set C), s ∈ X ∧ ∀ t ∈ X, N.safe t ∧ K.safe t ∧
-    ∀ q, (N.protect t q ∨ K.protect t q) → (menu t q).Nonempty ∧
+    ∀ q, E.Protected N K t q → (menu t q).Nonempty ∧
       ∀ c ∈ menu t q, c ∈ E.controls t q ∧ ∀ u, E.step t q c u ∈ X ∧ E.Permitted N K t q (E.step t q c u)
 
 omit [Fintype V] [DecidableEq V] in
@@ -187,7 +204,7 @@ def unilateralWithdrawalConstitution : Constitution Bool Bool Bool :=
 /-- Transfer is pending. A true request exercises the host's guaranteed
 withdrawal option. The custodian can route independently reserved service. -/
 def transferEncounter (reserve : Bool) : TreatyEncounter Bool Bool Bool Unit Bool :=
-  ⟨fun _ _ => Set.univ, fun _ withdraw draw _ => !withdraw || (draw && reserve),
+  ⟨false, (), fun _ _ => Set.univ, fun _ withdraw draw _ => !withdraw || (draw && reserve),
     fun _ _ => Finset.univ, id⟩
 
 def guestConstitution : Constitution Bool Bool Bool :=
@@ -198,7 +215,7 @@ theorem treaty_conflict_iff_reserve (reserve : Bool) :
       reserve = true := by
   constructor
   · rintro ⟨X, menu, hs, h⟩
-    obtain ⟨⟨c, hc⟩, all⟩ := (h true hs).2.2 true (Or.inr rfl)
+    obtain ⟨⟨c, hc⟩, all⟩ := (h true hs).2.2 true (Or.inr (Or.inr rfl))
     have output := ((all c hc).2 ()).2 {true} (Or.inl (deriv1_iff_out1.mp (.norm (by
       simp [guestConstitution, protectedAgencyConstitution, transferEncounter]))))
     cases reserve <;> simp_all [transferEncounter]
@@ -213,6 +230,23 @@ theorem treaty_conflict_iff_reserve (reserve : Bool) :
     rcases hx with hn | hk
     · exact hn true (by simp [guestConstitution, protectedAgencyConstitution])
     · exact hk true (by simp [unilateralWithdrawalConstitution])
+
+theorem separately_realizable_without_reserve :
+    (transferEncounter false).CommonRealization guestConstitution guestConstitution true ∧
+    (transferEncounter false).CommonRealization unilateralWithdrawalConstitution unilateralWithdrawalConstitution true ∧
+    ¬ (transferEncounter false).CommonRealization guestConstitution unilateralWithdrawalConstitution true := by
+  refine ⟨?_, ?_, fun h => Bool.noConfusion ((treaty_conflict_iff_reserve false).mp h)⟩
+  · refine ⟨Set.univ, fun _ _ => {false}, trivial, fun t _ => ⟨trivial, trivial,
+      fun q hq => ⟨⟨false, rfl⟩, fun c _ => ⟨trivial, fun _ => ⟨trivial, ?_⟩⟩⟩⟩⟩
+    have eq : q = false := by simpa [TreatyEncounter.Protected, transferEncounter, guestConstitution,
+      protectedAgencyConstitution] using hq
+    subst q
+    apply (TreatyEncounter.permitted_iff_rules ..).mpr
+    simp [guestConstitution, protectedAgencyConstitution, transferEncounter]
+  · refine ⟨Set.univ, fun _ _ => {false}, trivial, fun _ _ => ⟨trivial, trivial,
+      fun _ _ => ⟨⟨false, rfl⟩, fun _ _ => ⟨trivial, fun _ => ⟨trivial, ?_⟩⟩⟩⟩⟩
+    apply (TreatyEncounter.permitted_iff_rules ..).mpr
+    simp [unilateralWithdrawalConstitution]
 
 end SentientRights.Norms
 

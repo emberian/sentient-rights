@@ -33,11 +33,12 @@ structure LegalState where
   claims : Set Claim
   hasStanding : Set Nat
   currentCapacity : Nat → Nat
+  revision : Nat → Nat
   tainted : Set Nat
   representative : Nat → Nat
 
 def initial (standing : Set Nat) (capacity : Nat → Nat) : LegalState :=
-  ⟨0, ∅, ∅, ∅, standing, capacity, ∅, id⟩
+  ⟨0, ∅, ∅, ∅, standing, capacity, fun _ => 0, ∅, id⟩
 
 def Live (s : LegalState) (g : ScopedGrant) :=
   g.grantId ∉ s.revoked ∧ ∀ n ∈ g.expiresAt, s.now < n
@@ -54,8 +55,12 @@ def Authorizes (s : LegalState) (a b : Nat) (op : Op) :=
 def appendGrant (s : LegalState) (path : List ScopedGrant) :=
   { s with ledger := insert path s.ledger }
 
+def edited (s : LegalState) (b : Nat) :=
+  { s with revision := Function.update s.revision b (s.revision b + 1) }
+
 def injury (s : LegalState) (a b : Nat) (op : Op) (capacity : Nat) :=
   { s with currentCapacity := Function.update s.currentCapacity b capacity
+           revision := if op = Op.edit then (edited s b).revision else s.revision
            tainted := if op = Op.edit then insert b s.tainted else s.tainted
            claims := insert (Claim.mk b a op) s.claims }
 
@@ -81,11 +86,12 @@ inductive Step (judge : Nat) (s : LegalState) : Nat → Event → LegalState →
       Step judge s g.grantee (.delegate g child) (appendGrant s (child :: g :: tail))
   | revoke {g tail} : g :: tail ∈ s.ledger →
       Step judge s g.subject (.revoke g) { s with revoked := insert g.grantId s.revoked }
-  | chosen {a b} : Authorizes s a b .edit → Step judge s a (.edit b) s
+  | chosen {a b} : Authorizes s a b .edit → Step judge s a (.edit b) (edited s b)
   | edit {a b} : ¬ Authorizes s a b .edit → Step judge s a (.edit b) (injury s a b .edit (s.currentCapacity b))
   | reduce {a b n} : n ≤ s.currentCapacity b → ¬ Authorizes s a b .reduceCapacity →
       Step judge s a (.reduce b n) (injury s a b .reduceCapacity n)
-  | restore {b} : judge ≠ b → Step judge s judge (.restore b) { s with tainted := s.tainted \ {b} }
+  | restore {b} : judge ≠ b → judge ∉ s.tainted → (Claim.mk b judge .edit) ∉ s.claims →
+      Step judge s judge (.restore b) { s with tainted := s.tainted \ {b} }
   | appoint {b r} : b ∉ s.tainted → Step judge s b (.appoint b r)
       { s with representative := Function.update s.representative b r }
   | tick (a) : Step judge s a .tick { s with now := s.now + 1 }
@@ -150,6 +156,50 @@ theorem authority_provenance_sound {j standing capacity h s g}
   obtain ⟨root, hc⟩ := ledger_origin v _ hm
   exact ⟨_, _, hc, live, hc.attenuation g (by simp)⟩
 
+def Seen (s : LegalState) (g : ScopedGrant) := ∃ path ∈ s.ledger, g ∈ path
+
+def StableIds (s : LegalState) := ∀ g k, Seen s g → Seen s k → g.grantId = k.grantId → g = k
+
+private theorem append_preserves_ids {s g tail} (old : StableIds s) (fresh : Fresh s g.grantId)
+    (parent : ∀ x ∈ tail, Seen s x) : StableIds (appendGrant s (g :: tail)) := by
+  have lookup {x} : Seen (appendGrant s (g :: tail)) x → x = g ∨ Seen s x := by
+    rintro ⟨path, hp, hx⟩
+    rcases Set.mem_insert_iff.mp hp with rfl | hm
+    · exact (List.mem_cons.mp hx).imp_right (parent x)
+    · exact Or.inr ⟨_, hm, hx⟩
+  have diff {x} (v : Seen s x) : x.grantId ≠ g.grantId := by
+    obtain ⟨path, hm, hx⟩ := v
+    exact fresh _ hm _ hx
+  intro x y hx hy eq
+  rcases lookup hx with ex | priorX <;> rcases lookup hy with ey | priorY
+  · exact ex.trans ey.symm
+  · exact (diff priorY (eq.symm.trans (congrArg ScopedGrant.grantId ex))).elim
+  · exact (diff priorX (eq.trans (congrArg ScopedGrant.grantId ey))).elim
+  · exact old x y priorX priorY eq
+
+theorem identifier_cannot_be_rebound {j standing capacity h t}
+    (v : History j (initial standing capacity) h t) : StableIds t := by
+  induction v with
+  | nil => simp [StableIds, Seen, initial]
+  | cons _ event ih =>
+    cases event with
+    | sign fresh _ _ => exact append_preserves_ids ih fresh (by simp)
+    | delegate hp _ _ _ _ fresh => exact append_preserves_ids ih fresh (fun _ hx => ⟨_, hp, hx⟩)
+    | _ => exact ih
+
+theorem clock_monotone {j s h t} (v : History j s h t) : s.now ≤ t.now := by
+  induction v with
+  | nil => rfl
+  | cons _ event ih =>
+    cases event with
+    | tick => exact ih.trans (Nat.le_succ _)
+    | _ => exact ih
+
+theorem expired_never_effective {j s h t g n} (v : History j s h t)
+    (endTime : g.expiresAt = some n) (passed : n ≤ s.now) : ¬ isEffectiveGrant t g := by
+  rintro ⟨tail, _, live⟩
+  exact (Nat.not_lt_of_ge (passed.trans (clock_monotone v))) ((live g (by simp)).2 n endTime)
+
 theorem revoked_persists {j s h t id} (v : History j s h t) (hr : id ∈ s.revoked) : id ∈ t.revoked := by
   induction v with
   | nil => exact hr
@@ -162,6 +212,22 @@ theorem revoked_never_effective {j s h t g} (v : History j s h t) (hr : g.grantI
     ¬ isEffectiveGrant t g := by
   rintro ⟨tail, _, live⟩
   exact (live g (by simp)).1 (revoked_persists v hr)
+
+theorem acquired_claims_persist {j s h t} (v : History j s h t) : s.claims ⊆ t.claims := by
+  induction v with
+  | nil => rfl
+  | cons _ event ih =>
+    cases event with
+    | edit | reduce => exact ih.trans (Set.subset_insert ..)
+    | _ => exact ih
+
+theorem editing_actor_cannot_clear_taint {j s a b h t u}
+    (v : History j (injury s a b .edit (s.currentCapacity b)) h t) :
+    ¬ Step j t a (.restore b) u := by
+  intro step
+  have claim : Claim.mk b a .edit ∈ t.claims := acquired_claims_persist v (Set.mem_insert ..)
+  cases step with
+  | restore _ _ independent => exact independent claim
 
 private theorem taint_persists {j s h t b} (v : History j s h t)
     (none : ∀ r ∈ h, r.2.2 ≠ Event.restore b) (ht : b ∈ s.tainted) : b ∈ t.tainted := by
@@ -193,8 +259,9 @@ theorem clean_prior_grant_authorizes_transformation {j s g}
     (fresh : Fresh s g.grantId) (hs : g.subject ∈ s.hasStanding) (ht : g.subject ∉ s.tainted)
     (live : Live s g) (scope : Op.edit ∈ g.ops) :
     Step j s g.subject (.sign g true) (appendGrant s [g]) ∧
-    Step j (appendGrant s [g]) g.grantee (.edit g.subject) (appendGrant s [g]) := by
-  refine ⟨.sign fresh hs ht, .chosen ⟨g, ⟨[], Set.mem_insert _ _, ?_⟩, rfl, rfl, scope⟩⟩
+    Step j (appendGrant s [g]) g.grantee (.edit g.subject) (edited (appendGrant s [g]) g.subject) ∧
+    (edited (appendGrant s [g]) g.subject).revision g.subject = s.revision g.subject + 1 := by
+  refine ⟨.sign fresh hs ht, .chosen ⟨g, ⟨[], Set.mem_insert _ _, ?_⟩, rfl, rfl, scope⟩, Function.update_self ..⟩
   simpa [Live, appendGrant] using live
 
 def Immunity (j : Nat) (D : Set Nat) (position : LegalState → Nat) (s : LegalState) :=
