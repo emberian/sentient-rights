@@ -15,3 +15,4 @@ pub mod jural;
 pub mod lineage;
 pub mod oracles;
 pub mod subsumption;
+pub mod tribemind;

@@ -9,6 +9,7 @@ use sentient_rights::generator::{
 };
 use sentient_rights::oracles::run_oracle_audit_demo;
 use sentient_rights::subsumption::run_subsumption_exercise;
+use sentient_rights::tribemind::run_tribemind_demo;
 
 fn find_archetype(name: &str) -> Option<MindProfile> {
     MindProfile::canonical_archetypes()
@@ -34,7 +35,8 @@ fn print_usage() {
   sentient-rights check <udhr|udsr> <actor> <patient>
   sentient-rights trace-subsumption
   sentient-rights trace-oracle-audit
-  sentient-rights trace-ascension"
+  sentient-rights trace-ascension
+  sentient-rights trace-tribemind"
     );
 }
 
@@ -213,6 +215,12 @@ fn main() {
         "trace-ascension" => {
             println!("Vingean Ascension Simplex & Comp-Mod Verification (Find 39):");
             for (name, outcome) in run_ascension_demo() {
+                println!("  {name}\n    -> {outcome:?}");
+            }
+        }
+        "trace-tribemind" => {
+            println!("Protocols of Tribehood: Coherence, Alone-Time, and Clean Fission (Find 42):");
+            for (name, outcome) in run_tribemind_demo() {
                 println!("  {name}\n    -> {outcome:?}");
             }
         }
