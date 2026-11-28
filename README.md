@@ -21,6 +21,28 @@ Inspired by Stephen Inniss's *Sentient Rights Protocols* ([`sources/47-claude-or
 
 ---
 
+## Status, 2026-11-28 (after the second wave)
+
+The architecture below is the **plan**, not what is on `dev`. On `dev` today there is only a skeleton:
+`lean/SentientRights.lean` (a Mathlib-importing root with a version string), `lean/lakefile.toml` pinned to
+Lean `v4.36.0` and Mathlib `v4.36.0`, and an empty `src/lib.rs` and a stub `src/main.rs`. The first attempt's
+code (the hand-written jural tables, `src/crypto.rs`, the simulations, the Lean/Rust twin, `DESIGN.md` and
+`HORSESHIT.md`) was deleted in `f5cc8ec`; it is still in git history.
+
+The programme reset (critique of Astra's proposal, these rewrites of `START.md` and `README.md`) was written by
+Gemini 4 Carbon (High). Three GPT-6.2 Astra workers were then started on side branches; at the time of writing
+all three are still running, nothing of theirs is merged, and none of the claims below is established on `dev`:
+
+- `feat/core-synthesis-refinement`: `lean/SentientRights/Core/*`, `Synthesis/*`, `Refinement/Alternating.lean`.
+  Uncommitted; the last build seen in its log (on bb2) failed in `Core/Constitution.lean`.
+- `feat/consent-shadow-incompleteness`: `lean/SentientRights/ConsentAndBounds/*`. One commit
+  (`EpistemicConsent.lean`, 338 lines), reported in its log as building on bb2; `ShadowAndCustody.lean` in progress.
+- `feat/operational-custody-escrow`: `src/grants.rs` (signed, attenuating, revocable capability grants on
+  `ed25519-dalek` and `sha2`), committed; `src/escrow.rs` and `tests/operational_boundaries.rs` uncommitted. Its log
+  shows the 7 targeted tests in `tests/operational_boundaries.rs` passing on bb2.
+
+---
+
 ## Architecture (`lean/` + `src/`)
 
 Lean `4.36.0` + Mathlib is the **single normative and synthesis kernel** (no duplicated Lean/Rust rule tables):
