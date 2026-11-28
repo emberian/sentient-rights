@@ -14,6 +14,7 @@ public import SentientRights.Refinement.Transfer
 public import SentientRights.Refinement.Observed
 public import SentientRights.ConsentAndBounds.EpistemicConsent
 public import SentientRights.ConsentAndBounds.ConsentGame
+public import SentientRights.ConsentAndBounds.ConsentInvariance
 public import SentientRights.ConsentAndBounds.Shadow
 public import SentientRights.Realization.Custody
 public import SentientRights.ConsentAndBounds.CopyAndIncompleteness
