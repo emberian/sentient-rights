@@ -142,8 +142,9 @@ theorem knowledge_strategy_wins (B₀ : Belief S) (win : B₀ ∈ (A.knowledgeAr
 
 omit [Fintype S] in
 /-- Conversely an observation strategy can do no better than the knowledge
-arena allows. The belief reached along any history is exactly the set of
-states consistent with it. -/
+arena allows, provided indistinguishable states offer the same requests (the
+request is visible to the controller, so a differing menu would itself be an
+observation) and the initial states share one observation. -/
 theorem obs_strategy_gives_knowledge_win
     (requests_obs : ∀ s t, view s = view t → A.requests s = A.requests t)
     (B₀ : Belief S) (homogeneous : ∀ s ∈ B₀.val, ∀ t ∈ B₀.val, view s = view t)
@@ -211,6 +212,48 @@ theorem knowledge_synthesis_exact
   ⟨fun win => ⟨_, A.knowledge_strategy_wins view B₀ win⟩,
    fun ⟨σ, wins⟩ => A.obs_strategy_gives_knowledge_win view requests_obs B₀ homogeneous σ wins⟩
 
+/-- The first observation of a play, read off the history. -/
+def firstObs : ObsHistory O Q C → O → O
+  | [], o => o
+  | (o', _, _) :: h, _ => firstObs h o'
+
+/-- Initial states with different observations. The controller's first
+observation tells it which fibre of the initial set it is in, so it wins
+from the whole set exactly when each inhabited fibre is a winning belief. -/
+theorem knowledge_synthesis_exact_mixed
+    (requests_obs : ∀ s t, view s = view t → A.requests s = A.requests t) (B₀ : Finset S) :
+    (∃ σ, A.ObsWins view σ (B₀ : Set S)) ↔
+      ∀ s₀ (h₀ : s₀ ∈ B₀), (⟨B₀.filter (fun x => view x = view s₀),
+        ⟨s₀, Finset.mem_filter.mpr ⟨h₀, rfl⟩⟩⟩ : Belief S) ∈ (A.knowledgeArena view).winningRegion := by
+  constructor
+  · rintro ⟨σ, wins⟩ s₀ h₀
+    refine A.obs_strategy_gives_knowledge_win view requests_obs _
+      (fun s hs t ht => (Finset.mem_filter.mp hs).2.trans (Finset.mem_filter.mp ht).2.symm) σ ?_
+    intro h s reach
+    refine wins h s ?_
+    induction reach with
+    | init hs => exact .init (Finset.mem_filter.mp hs).1
+    | next _ hq hc hu ih => exact .next ih hq hc hu
+  · intro fibres
+    let τ (o : O) : ObsStrategy O Q C := A.knowledgeStrategy view (B₀.filter (fun x => view x = o))
+    let σ : ObsStrategy O Q C := fun h o q => τ (firstObs h o) h o q
+    refine ⟨σ, fun h s reach => ?_⟩
+    have located : ∃ s₀ ∈ B₀, firstObs h (view s) = view s₀ ∧
+        A.ObsReach view (τ (view s₀)) ((B₀.filter (fun x => view x = view s₀) : Finset S) : Set S) h s := by
+      induction reach with
+      | @init s hs => exact ⟨s, hs, rfl, .init (Finset.mem_filter.mpr ⟨hs, rfl⟩)⟩
+      | @next h s q c u _ hq hc hu ih =>
+        obtain ⟨s₀, h₀, first, r⟩ := ih
+        refine ⟨s₀, h₀, first, .next r hq ?_ hu⟩
+        have : σ h (view s) q = τ (view s₀) h (view s) q := by simp only [σ, first]
+        rw [← this]
+        exact hc
+    obtain ⟨s₀, h₀, first, r⟩ := located
+    obtain ⟨safe, answers⟩ := A.knowledge_strategy_wins view _ (fibres s₀ h₀) h s r
+    refine ⟨safe, fun q hq => ?_⟩
+    obtain ⟨c, hc, played⟩ := answers q hq
+    exact ⟨c, hc, by simp only [σ, first]; exact played⟩
+
 omit [Fintype S] in
 /-- A smaller belief is easier to protect. -/
 theorem belief_antitone {B B' : Belief S} (sub : B'.val ⊆ B.val)
@@ -271,8 +314,7 @@ theorem finer_observation_enlarges {V : Type*} [DecidableEq V] (coarse : S → V
     exact Finset.mem_filter.mpr ⟨mem_post.mpr ⟨s, DE hs, u, hu', eq⟩, refines _ _ xview⟩
 
 omit [Fintype S] in
-/-- No observation helps beyond seeing the state: every state of a winning
-belief is winning in the underlying arena. -/
+/-- Every state of a winning belief is winning in the underlying arena. -/
 theorem knowledge_region_sound {B : Belief S} (win : B ∈ (A.knowledgeArena view).winningRegion)
     {s : S} (hs : s ∈ B.val) : s ∈ A.winningRegion := by
   let K := A.knowledgeArena view
@@ -290,8 +332,9 @@ theorem knowledge_region_sound {B : Belief S} (win : B ∈ (A.knowledgeArena vie
   exact Finset.mem_filter.mpr ⟨inPost, rfl⟩
 
 omit [Fintype S] in
-/-- When the observation determines the state, the knowledge arena solves
-the original game. -/
+/-- When the observation determines the state, a winning state is a winning
+singleton belief. With `knowledge_region_sound` the two regions agree on
+singletons. -/
 theorem knowledge_region_of_injective (inj : Function.Injective view) {s : S}
     (win : s ∈ A.winningRegion) : (⟨{s}, Finset.singleton_nonempty s⟩ : Belief S) ∈
       (A.knowledgeArena view).winningRegion := by
@@ -324,10 +367,10 @@ theorem knowledge_region_of_injective (inj : Function.Injective view) {s : S}
 end Knowledge
 
 /-- Memory matters under partial observation. In the blind switching plant
-the controller that counts its own moves always knows the state and wins;
-no rule that reads only the present observation does. The memoryless region
-of `Finite.lean` therefore under-approximates what an observer can enforce,
-and the knowledge arena is the exact answer. -/
+the only legal control is the current state. The initial belief is in the
+knowledge region (each belief stays a singleton), and no rule that reads only
+the present observation answers legally. The memoryless region of
+`Finite.lean` therefore under-approximates what an observer can enforce. -/
 theorem recall_strictly_beats_memoryless :
     (⟨{false}, Finset.singleton_nonempty _⟩ : Belief Bool) ∈
         (switchingControls.knowledgeArena (fun _ => ())).winningRegion ∧
