@@ -254,7 +254,7 @@ pub enum ProfileError {
         caps: u32,
     },
     BiologicalCannotBeAlphaClassical,
-    UnclonableCannotBeDividual,
+    NonCopyableCannotBeDividual,
     DividualRequiresForkOrMerge,
     GestaltRequiresComposableMerge,
 }
@@ -286,8 +286,8 @@ impl fmt::Display for ProfileError {
             Self::BiologicalCannotBeAlphaClassical => {
                 write!(f, "warm biological substrate cannot natively support exact AlphaClassical copying")
             }
-            Self::UnclonableCannotBeDividual => {
-                write!(f, "unclonable quantum-bound mind cannot exist as simultaneous dividual instances")
+            Self::NonCopyableCannotBeDividual => {
+                write!(f, "unclonable or destructive-transfer-only mind cannot exist as simultaneous dividual instances")
             }
             Self::DividualRequiresForkOrMerge => {
                 write!(f, "dividual identity topology requires ForkOnly or Composable merge mode")
@@ -311,7 +311,15 @@ impl MindProfile {
         }
     }
 
-    /// Validates all structural capability dependencies.
+    /// True iff non-destructive instance copying (`BetaNonDestructive` or `AlphaClassical`) is physically inhabited.
+    pub const fn is_copyable_instance(&self) -> bool {
+        matches!(
+            self.copyability,
+            CopyFidelity::BetaNonDestructive | CopyFidelity::AlphaClassical
+        )
+    }
+
+    /// Validates all structural capability dependencies (matching Lean `SentientRights.isWellFormed`).
     pub const fn validate(&self) -> Result<(), ProfileError> {
         if self.toposophic_level > 63 {
             return Err(ProfileError::ToposophicLevelOutOfRange(self.toposophic_level));
@@ -347,10 +355,8 @@ impl MindProfile {
         {
             return Err(ProfileError::BiologicalCannotBeAlphaClassical);
         }
-        if matches!(self.copyability, CopyFidelity::Unclonable)
-            && matches!(self.topology, IdentityTopology::Dividual)
-        {
-            return Err(ProfileError::UnclonableCannotBeDividual);
+        if matches!(self.topology, IdentityTopology::Dividual) && !self.is_copyable_instance() {
+            return Err(ProfileError::NonCopyableCannotBeDividual);
         }
         if matches!(self.topology, IdentityTopology::Dividual)
             && matches!(self.mergeable, MergeMode::NoMerge)
@@ -396,7 +402,15 @@ impl MindProfile {
         matches!(self.substrate, SubstrateKind::Digital | SubstrateKind::Cybernetic)
     }
 
-    /// Packs the capability profile into an 8-byte `MindCode`.
+    /// Validated bit-packing into an 8-byte `MindCode` (rejects out-of-range `S > 63` or ill-formed tuples).
+    pub const fn try_encode(&self) -> Result<MindCode, ProfileError> {
+        if let Err(e) = self.validate() {
+            return Err(e);
+        }
+        Ok(self.encode())
+    }
+
+    /// Packs the capability profile into an 8-byte `MindCode` (call `try_encode` when input may be unvalidated).
     pub const fn encode(&self) -> MindCode {
         let mut w: u64 = 0;
         w |= (self.sentience as u64) & 0x3;
@@ -824,14 +838,43 @@ pub fn count_well_formed_s0_profiles() -> (usize, usize) {
     (raw, valid)
 }
 
-/// Computes `(profile_count_at_level_s, ordered_pair_count_at_level_s)` when each singularity
-/// tier `1..=s` unlocks `bits_per_tier` independent transapient capability dimensions,
-/// quantifying Inniss (2008)'s combinatorial completeness horizon.
-pub fn combinatorial_protocol_growth(level_s: u32, s1_base_profiles: u128, bits_per_tier: u32) -> Option<(u128, u128)> {
+/// Exact closed-form count of fixed-clock well-formed `MindProfile`s at representable tier `level_s` (`0..=63`),
+/// plus theoretical unbounded growth `(profiles, ordered_pairs)` when each tier unlocks `bits_per_tier` capabilities.
+///
+/// Exact fixed-clock representable derivation:
+/// - Valid `(substrate, copyability, mergeable, topology)` 4-tuples = `87`
+///   (`21` biological + `33` cybernetic + `33` digital, after excluding `(Biological, AlphaClassical)`,
+///    non-copyable `Dividual`, `NoMerge` `Dividual`, and non-`Composable` `GestaltMerged`).
+/// - `ValenceGrade` = `3`; `(pausable, self_preservation, self_replication)` = `2^3 = 8`.
+/// - At `S = 0`: `9` valid `(sapience, sophonce, sovereign_autonomy)` triples -> `87 * 3 * 8 * 9 = 18,792` profiles.
+/// - At `1 <= S <= 63`: `sapience = Deliberative`, `sophonce = Architectural`, `sovereign_autonomy` in `{false, true}` (`2` triples),
+///   and `transapient_caps` has `2^(8 * min(S, 4))` representable masks in `MindCode(u64)`:
+///   `87 * 3 * 8 * 2 * 2^(8 * min(S, 4)) = 4,176 * 2^(8 * min(S, 4))` profiles (`1,069,056` at `S = 1`).
+pub const fn exact_representable_profiles_at_s_level(level_s: u8) -> Option<(u128, u128)> {
+    if level_s > 63 {
+        return None;
+    }
+    let valid_substrate_tuples: u128 = 87;
+    let valence_and_flags: u128 = 3 * 8; // 24
+    let profiles = if level_s == 0 {
+        valid_substrate_tuples * valence_and_flags * 9
+    } else {
+        let cap_bits = if level_s >= 4 { 32 } else { (level_s as u32) * 8 };
+        valid_substrate_tuples * valence_and_flags * 2 * (1u128 << cap_bits)
+    };
+    Some((profiles, profiles * profiles))
+}
+
+/// Computes `(profile_count_at_level_s, ordered_pair_count_at_level_s)` in the unbounded model where
+/// each singularity tier `1..=s` unlocks `bits_per_tier` independent transapient capability dimensions
+/// on top of the `4,176` valid fixed-clock transapient base profiles (`S >= 1`).
+pub fn combinatorial_protocol_growth(
+    level_s: u32,
+    s1_base_profiles: u128,
+    bits_per_tier: u32,
+) -> Option<(u128, u128)> {
     if level_s == 0 {
-        let (_, s0) = count_well_formed_s0_profiles();
-        let n = s0 as u128;
-        return Some((n, n * n));
+        return exact_representable_profiles_at_s_level(0);
     }
     let exp = level_s.checked_mul(bits_per_tier)?;
     let factor = 1u128.checked_shl(exp)?;
@@ -850,7 +893,7 @@ mod tests {
         assert_eq!(std::mem::size_of::<MindProfile>(), 40);
         for arch in MindProfile::canonical_archetypes() {
             assert_eq!(arch.validate(), Ok(()), "archetype {} failed validation", arch.name);
-            let packed = arch.encode();
+            let packed = arch.try_encode().expect("try_encode must succeed");
             let unpacked = MindProfile::decode(packed, arch.name).expect("decode must succeed");
             assert_eq!(arch, unpacked, "bit-packing bijection failed for {}", arch.name);
         }
@@ -869,7 +912,21 @@ mod tests {
         unclonable_div.topology = IdentityTopology::Dividual;
         assert_eq!(
             unclonable_div.validate(),
-            Err(ProfileError::UnclonableCannotBeDividual)
+            Err(ProfileError::NonCopyableCannotBeDividual)
+        );
+
+        let mut destructive_div = MindProfile::forkable_upload();
+        destructive_div.copyability = CopyFidelity::DestructiveTransferOnly;
+        assert_eq!(
+            destructive_div.validate(),
+            Err(ProfileError::NonCopyableCannotBeDividual)
+        );
+
+        let mut s64 = MindProfile::s1_transapient();
+        s64.toposophic_level = 64;
+        assert_eq!(
+            s64.try_encode(),
+            Err(ProfileError::ToposophicLevelOutOfRange(64))
         );
 
         let mut leaky_s0 = MindProfile::baseline_human();
@@ -888,12 +945,66 @@ mod tests {
     }
 
     #[test]
-    fn s0_enumeration_and_combinatorial_growth_match_theory() {
+    fn s0_enumeration_and_closed_form_combinatorics_agree_to_the_single_profile() {
         let (raw, valid) = count_well_formed_s0_profiles();
         assert_eq!(raw, 62_208);
-        assert!(valid > 10_000 && valid < raw);
-        let (_, pairs_s1) = combinatorial_protocol_growth(1, 216, 8).unwrap();
-        let (_, pairs_s3) = combinatorial_protocol_growth(3, 216, 8).unwrap();
+        assert_eq!(valid, 18_792);
+        assert_eq!(
+            exact_representable_profiles_at_s_level(0),
+            Some((18_792, 18_792 * 18_792))
+        );
+        // Exhaustively verify the S=1 base count (with transapient_caps = 0) equals 4,176,
+        // so with 256 masks S=1 has 4,176 * 256 = 1,069,056 exact valid fixed-clock profiles.
+        let mut s1_base = 0u128;
+        for sentience in ValenceGrade::ALL {
+            for sapience in AgencyGrade::ALL {
+                for sophonce in MetacogGrade::ALL {
+                    for substrate in SubstrateKind::ALL {
+                        for copyability in CopyFidelity::ALL {
+                            for pausable in [false, true] {
+                                for mergeable in MergeMode::ALL {
+                                    for topology in IdentityTopology::ALL {
+                                        for self_preservation in [false, true] {
+                                            for self_replication in [false, true] {
+                                                for sovereign_autonomy in [false, true] {
+                                                    let p = MindProfile {
+                                                        name: "s1",
+                                                        sentience,
+                                                        sapience,
+                                                        sophonce,
+                                                        substrate,
+                                                        copyability,
+                                                        pausable,
+                                                        mergeable,
+                                                        topology,
+                                                        self_preservation,
+                                                        self_replication,
+                                                        sovereign_autonomy,
+                                                        toposophic_level: 1,
+                                                        clock_rate_log10: 0,
+                                                        transapient_caps: 0,
+                                                    };
+                                                    if p.is_well_formed() {
+                                                        s1_base += 1;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(s1_base, 4_176);
+        assert_eq!(
+            exact_representable_profiles_at_s_level(1),
+            Some((1_069_056, 1_069_056 * 1_069_056))
+        );
+        let (_, pairs_s1) = combinatorial_protocol_growth(1, 4_176, 8).unwrap();
+        let (_, pairs_s3) = combinatorial_protocol_growth(3, 4_176, 8).unwrap();
         // Each +1 S-level with 8 new bits multiplies ordered encounter pairs by 2^16 = 65,536.
         assert_eq!(pairs_s3 / pairs_s1, 1u128 << 32);
     }

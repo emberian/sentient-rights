@@ -184,6 +184,18 @@ pub struct AuditedTrial {
 pub enum OracleAuditClassification {
     /// Invalid commitment opening or tampered reveal.
     InvalidCommitmentOpening { trial_id: u64 },
+    /// Malformed trial chronology (`t_commit >= t_resolve`) or duplicate `trial_id`.
+    InvalidTrialDesign {
+        trial_id: u64,
+        reason: &'static str,
+    },
+    /// Insufficient randomized observations in either the unshielded or shielded arm to
+    /// separate genuine forecasting from causal actuation without vacuous division.
+    InsufficientAuditTrials {
+        unshielded_trials: usize,
+        shielded_trials: usize,
+        min_per_arm: usize,
+    },
     /// Oracle violated sequestration by transmitting between `t_commit` and `t_resolve`.
     DisqualifiedPostCommitActuation { trial_id: u64, leaked_bytes: u64 },
     /// Pre-staged causal manipulation (*Hattusas* killer-star pattern): high accuracy on
@@ -201,15 +213,32 @@ pub enum OracleAuditClassification {
     NoPredictivePower { overall_accuracy_pct: u32 },
 }
 
+pub const MIN_TRIALS_PER_ARM: usize = 4;
+
 /// Evaluates a batch of `CommitSequesterReveal` trials to separate genuine prediction
 /// from both post-commit influence and *Hattusas*-style pre-staged sabotage.
 pub fn evaluate_oracle_audit(trials: &[AuditedTrial]) -> OracleAuditClassification {
-    let mut unshielded_total = 0u32;
-    let mut unshielded_hits = 0u32;
-    let mut shielded_total = 0u32;
-    let mut shielded_hits = 0u32;
+    let mut unshielded_total = 0u64;
+    let mut unshielded_hits = 0u64;
+    let mut shielded_total = 0u64;
+    let mut shielded_hits = 0u64;
+    let mut seen_ids: Vec<u64> = Vec::with_capacity(trials.len());
 
     for t in trials {
+        if t.commitment.t_commit >= t.commitment.t_resolve {
+            return OracleAuditClassification::InvalidTrialDesign {
+                trial_id: t.commitment.trial_id,
+                reason: "commitment timestamp must strictly precede resolution timestamp",
+            };
+        }
+        if seen_ids.contains(&t.commitment.trial_id) {
+            return OracleAuditClassification::InvalidTrialDesign {
+                trial_id: t.commitment.trial_id,
+                reason: "duplicate trial_id in audit batch",
+            };
+        }
+        seen_ids.push(t.commitment.trial_id);
+
         let expected = hash_forecast_fields(
             t.commitment.trial_id,
             t.commitment.target_system_id,
@@ -244,21 +273,19 @@ pub fn evaluate_oracle_audit(trials: &[AuditedTrial]) -> OracleAuditClassificati
         }
     }
 
-    let unshielded_pct = if unshielded_total > 0 {
-        (unshielded_hits * 100) / unshielded_total
-    } else {
-        0
-    };
-    let shielded_pct = if shielded_total > 0 {
-        (shielded_hits * 100) / shielded_total
-    } else {
-        0
-    };
+    if (unshielded_total as usize) < MIN_TRIALS_PER_ARM
+        || (shielded_total as usize) < MIN_TRIALS_PER_ARM
+    {
+        return OracleAuditClassification::InsufficientAuditTrials {
+            unshielded_trials: unshielded_total as usize,
+            shielded_trials: shielded_total as usize,
+            min_per_arm: MIN_TRIALS_PER_ARM,
+        };
+    }
 
-    // If accuracy is high (>= 80%) when unshielded, yet drops by >= 30 percentage points
-    // when the auditor deploys a post-commit causal shield (e.g. deflecting incoming relativistic
-    // sabotage or substituting fresh post-sequestration endogenous randomness), the "forecast"
-    // was driven by external causal actuation rather than forecasting!
+    let unshielded_pct = ((unshielded_hits * 100) / unshielded_total) as u32;
+    let shielded_pct = ((shielded_hits * 100) / shielded_total) as u32;
+
     if unshielded_pct >= 80 && unshielded_pct.saturating_sub(shielded_pct) >= 30 {
         return OracleAuditClassification::CausalManipulatorDetected {
             unshielded_accuracy_pct: unshielded_pct,
@@ -274,11 +301,7 @@ pub fn evaluate_oracle_audit(trials: &[AuditedTrial]) -> OracleAuditClassificati
     }
 
     let total = unshielded_total + shielded_total;
-    let overall_pct = if total > 0 {
-        ((unshielded_hits + shielded_hits) * 100) / total
-    } else {
-        0
-    };
+    let overall_pct = (((unshielded_hits + shielded_hits) * 100) / total) as u32;
     OracleAuditClassification::NoPredictivePower {
         overall_accuracy_pct: overall_pct,
     }
@@ -437,5 +460,47 @@ mod tests {
                 shielded_accuracy_pct: 50
             }
         ));
+
+        // Single unshielded hit (zero shielded observations) MUST NOT falsely report manipulation!
+        let nonce = sha256(b"one");
+        let single = [AuditedTrial {
+            commitment: make_forecast_commitment(1, 7, 10, 20, true, nonce),
+            reveal: ForecastReveal {
+                trial_id: 1,
+                predicted_event: true,
+                nonce,
+            },
+            outbound_channel_bytes: 0,
+            auditor_shield_deployed: false,
+            realized_event: true,
+        }];
+        assert_eq!(
+            evaluate_oracle_audit(&single),
+            OracleAuditClassification::InsufficientAuditTrials {
+                unshielded_trials: 1,
+                shielded_trials: 0,
+                min_per_arm: MIN_TRIALS_PER_ARM,
+            }
+        );
+
+        // Retroactive commitment (`t_commit >= t_resolve`) is strictly rejected!
+        let retro = [AuditedTrial {
+            commitment: make_forecast_commitment(2, 7, 200, 100, true, nonce),
+            reveal: ForecastReveal {
+                trial_id: 2,
+                predicted_event: true,
+                nonce,
+            },
+            outbound_channel_bytes: 0,
+            auditor_shield_deployed: false,
+            realized_event: true,
+        }];
+        assert_eq!(
+            evaluate_oracle_audit(&retro),
+            OracleAuditClassification::InvalidTrialDesign {
+                trial_id: 2,
+                reason: "commitment timestamp must strictly precede resolution timestamp",
+            }
+        );
     }
 }

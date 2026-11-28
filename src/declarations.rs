@@ -148,13 +148,11 @@ pub fn typecheck_udhr(actor: &MindProfile, patient: &MindProfile) -> Declaration
     }
 
     let mut omitted = Vec::new();
-    if patient.is_moral_patient() {
-        if patient.has_direct_cognitive_surface() || actor.toposophic_level > patient.toposophic_level {
-            omitted.push(
-                "Prohibition of Subsumption (total incorporation, captive emulation, shell masquerade, piecemeal replacement)",
-            );
-            omitted.push("Prohibition of suppressing external distress/watchdog channels");
-        }
+    if actor.is_moral_agent() && patient.is_moral_patient() {
+        omitted.push(
+            "Prohibition of Subsumption across all four modes (total incorporation, captive emulation, shell masquerade, piecemeal/memetic replacement)",
+        );
+        omitted.push("Prohibition of suppressing external distress/watchdog channels");
         if (patient.sophonce as u8) >= (MetacogGrade::Reflective as u8) && patient.sovereign_autonomy {
             omitted.push("Right to mortality / certified self-termination and refusal of forced backup restoration (UDSR Art. V)");
             omitted.push("Protection against deceptive Gamma simm / identity impersonation (UDSR Art. IX)");
@@ -185,7 +183,8 @@ fn evaluate_udhr_article(art: usize, actor: &MindProfile, patient: &MindProfile)
         || matches!(patient.topology, IdentityTopology::Dividual);
     let s_gap = actor.toposophic_level > patient.toposophic_level
         || patient.toposophic_level > actor.toposophic_level;
-    let clock_skew = (actor.clock_rate_log10 - patient.clock_rate_log10).abs() >= 2;
+    let clock_skew =
+        ((actor.clock_rate_log10 as i16) - (patient.clock_rate_log10 as i16)).abs() >= 2;
 
     if !patient.is_moral_patient() {
         return ClauseTypeStatus::UninhabitedPatientStanding {
@@ -208,7 +207,7 @@ fn evaluate_udhr_article(art: usize, actor: &MindProfile, patient: &MindProfile)
                     ClauseTypeStatus::WellTyped
                 }
             }
-            5 | 28 | 30 => ClauseTypeStatus::WellTyped,
+            5 | 8 | 28 | 30 => ClauseTypeStatus::WellTyped,
             _ => ClauseTypeStatus::UninhabitedPatientStanding {
                 required: "sovereign Reflective sophonce (translates to Animal/A-Life Accords guardian claim)",
             },
@@ -318,9 +317,9 @@ fn evaluate_udhr_article(art: usize, actor: &MindProfile, patient: &MindProfile)
             }
         }
         15 => {
-            if matches!(patient.topology, IdentityTopology::Dividual | IdentityTopology::CollectiveBounded) {
+            if forkable_alpha || matches!(patient.topology, IdentityTopology::CollectiveBounded) {
                 ClauseTypeStatus::MultiplicitySoundnessFailure {
-                    vulnerability: "simultaneous dividual instances or distributed tribemates span multiple polities concurrently",
+                    vulnerability: "simultaneous Alpha/dividual instances or distributed tribemates span multiple polities concurrently",
                     repaired_by: "per-instance jurisdictional registration linked to shared DIP lineage root (Cyberpanarchy compact)",
                 }
             } else {
@@ -463,18 +462,17 @@ pub fn typecheck_udsr(actor: &MindProfile, patient: &MindProfile) -> Declaration
     }
 
     let mut omitted = Vec::new();
-    if !matches!(patient.sentience, ValenceGrade::None)
+    if actor.is_moral_agent()
+        && !matches!(patient.sentience, ValenceGrade::None)
         && ((patient.sophonce as u8) < (MetacogGrade::Reflective as u8) || !patient.sovereign_autonomy)
     {
         omitted.push(
             "Non-sophont sentient protections (Animal / A-Life Rights Accords): UDSR scopes all 14 articles solely to sophonts",
         );
     }
-    if matches!(patient.copyability, CopyFidelity::AlphaClassical)
-        || matches!(patient.topology, IdentityTopology::Dividual)
-    {
+    if actor.is_moral_agent() && patient.is_copyable_instance() && patient.is_moral_agent() {
         omitted.push(
-            "Explicit linear share/suffrage split rule on active copies (Art. VIII permits unrestricted active copying without specifying resource/vote conservation)",
+            "Explicit linear share/suffrage split rule on active Alpha/Beta copies (Art. VIII permits unrestricted active copying without specifying resource/vote conservation)",
         );
     }
 
@@ -500,9 +498,15 @@ fn evaluate_udsr_article(art: usize, actor: &MindProfile, patient: &MindProfile)
     // UDSR Art. I specifically triggers when a non-sophont (e.g., Charactervot) claims sophonce!
     if art == 1 && !patient_sophont {
         if (patient.sapience as u8) >= 2 && matches!(patient.sentience, ValenceGrade::None) {
-            return ClauseTypeStatus::MultiplicitySoundnessFailure {
-                vulnerability: "Art. I grants full sophont treatment to any claimant until disproved; non-sentient Charactervots/bots can Sybil-flood tribunals with sophonce claims",
-                repaired_by: "split Art. I into immediate precautionary non-destruction/non-suffering hold vs attested sophonce verification before suffrage/resource vesting",
+            if patient.is_copyable_instance() {
+                return ClauseTypeStatus::MultiplicitySoundnessFailure {
+                    vulnerability: "Art. I grants full sophont treatment to any claimant until disproved; copyable non-sentient Charactervots/bots can Sybil-flood tribunals with sophonce claims",
+                    repaired_by: "split Art. I into immediate precautionary non-destruction hold vs attested sophonce verification before suffrage/resource vesting",
+                };
+            }
+            return ClauseTypeStatus::MissingCognitiveOrToposophicGuard {
+                blind_spot: "Art. I grants presumptive sophont standing on verbal claim alone without distinguishing non-sentient deliberative mimics from sophonts",
+                repaired_by: "pair precautionary non-destruction hold with architectural sophonce audit before vesting full political powers",
             };
         }
         return ClauseTypeStatus::UninhabitedPatientStanding {
@@ -549,13 +553,13 @@ fn evaluate_udsr_article(art: usize, actor: &MindProfile, patient: &MindProfile)
             }
         }
         8 => {
-            if matches!(patient.copyability, CopyFidelity::Unclonable) {
+            if !patient.is_copyable_instance() {
                 ClauseTypeStatus::CapabilityOrSterilityConflict {
-                    reason: "patient uses quantum no-cloning / Polariser architecture: creating an active or static copy while surviving is physically uninhabited",
+                    reason: "patient uses Unclonable quantum no-cloning or DestructiveTransferOnly architecture: creating a coexisting active or static copy while surviving is physically uninhabited",
                 }
-            } else if patient.is_selfless_and_sterile() {
+            } else if patient.is_selfless_and_sterile() && patient.toposophic_level >= 1 {
                 ClauseTypeStatus::CapabilityOrSterilityConflict {
-                    reason: "patient is bound by the SRP selflessness/sterility invariant (Inniss 2008): active self-replication induces memetic drift and self-referential strange loops",
+                    reason: "transapient SRP adjudicator instance is bound by the selflessness/sterility invariant (Inniss 2008): active self-replication induces memetic drift and self-referential strange loops",
                 }
             } else if matches!(patient.copyability, CopyFidelity::AlphaClassical) {
                 ClauseTypeStatus::MultiplicitySoundnessFailure {
@@ -567,9 +571,9 @@ fn evaluate_udsr_article(art: usize, actor: &MindProfile, patient: &MindProfile)
             }
         }
         10 => {
-            if patient.is_selfless_and_sterile() {
+            if patient.is_selfless_and_sterile() && patient.toposophic_level >= 1 {
                 ClauseTypeStatus::CapabilityOrSterilityConflict {
-                    reason: "authentic sentient SRP instance cannot self-modify objectives/drives without breaking neutrality",
+                    reason: "authentic transapient SRP instance cannot self-modify drives without breaking neutrality",
                 }
             } else {
                 ClauseTypeStatus::WellTyped
@@ -653,5 +657,12 @@ mod tests {
             art1_vot.status,
             ClauseTypeStatus::MultiplicitySoundnessFailure { .. }
         ));
+
+        // Extreme signed `i8` clock-rate bounds (-128 vs 127) must never panic or wrap around!
+        let mut slow_human = MindProfile::baseline_human();
+        slow_human.clock_rate_log10 = -128;
+        let rep_skew = typecheck_udhr(&MindProfile::baseline_human(), &slow_human);
+        let art10 = rep_skew.clauses.iter().find(|c| c.code == "Art. 10").unwrap();
+        assert!(matches!(art10.status, ClauseTypeStatus::TemporalOrStasisGap { .. }));
     }
 }

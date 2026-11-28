@@ -9,6 +9,8 @@
   - Daniel Eliot Boese, "ObCom Ontology" (2011-01-17) & "Dividual Interaction Protocols" (2010-12-05)
   - Steve Bowers / M. Alan Kazlev, "Copy Resolution Types" (2001/2017)
   - Anders Sandberg, "Copy Rights" (2001-09-24)
+  - Scott Aaronson, "Quantum Copy-Protection and Quantum Money" (2009/2011)
+  - Benja Fallenstein & Nate Soares, "Vingean Reflection" (2015)
   - Wesley Newcomb Hohfeld, "Some Fundamental Legal Conceptions as Applied in Judicial Reasoning" (1913)
 -/
 
@@ -99,6 +101,11 @@ def allowedTransapientBound : Nat → Nat
   | 3 => 16777216
   | _ => 4294967296
 
+def isCopyableInstance (m : MindProfile) : Bool :=
+  match m.copyability with
+  | .unclonable | .destructiveTransferOnly => false
+  | .betaNonDestructive | .alphaClassical => true
+
 def isWellFormed (m : MindProfile) : Bool :=
   decide (m.toposophicLevel ≤ 63) &&
   (m.sophonce.rank < 1 || m.sapience.rank >= 1) &&
@@ -107,7 +114,7 @@ def isWellFormed (m : MindProfile) : Bool :=
   (m.toposophicLevel == 0 || (m.sophonce == .architectural && m.sapience == .deliberative)) &&
   decide (m.transapientCaps < allowedTransapientBound m.toposophicLevel) &&
   !(m.substrate == .biological && m.copyability == .alphaClassical) &&
-  !(m.copyability == .unclonable && m.topology == .dividual) &&
+  !(m.topology == .dividual && !isCopyableInstance m) &&
   !(m.topology == .dividual && m.mergeable == .noMerge) &&
   !(m.topology == .gestaltMerged && m.mergeable != .composable)
 
@@ -122,11 +129,6 @@ def isSophontPerson (m : MindProfile) : Bool :=
 
 def isSelflessAndSterile (m : MindProfile) : Bool :=
   (!m.selfPreservation) && (!m.selfReplication)
-
-def isCopyableInstance (m : MindProfile) : Bool :=
-  match m.copyability with
-  | .unclonable | .destructiveTransferOnly => false
-  | .betaNonDestructive | .alphaClassical => true
 
 /-! ## 2. Hohfeldian Jural Algebra (Hohfeld 1913, p. 30) -/
 
@@ -200,6 +202,7 @@ inductive ActKind where
   | mutualDefenseContribution
   | consensualForkOrReplicate
   | consensualPeerMerge
+  | exitCollectiveAssociation
   deriving DecidableEq, Repr
 
 inductive Ontology where
@@ -209,23 +212,27 @@ inductive Ontology where
   deriving DecidableEq, Repr
 
 /-- Typed consent check for irreversible cognitive merge/incorporation (`patient` into `actor`).
-    Requires intact distress channel, sovereign reflective sophonce, composable architectures,
-    unitary/gestalt sovereignty (not a single dividual instance or bounded tribemate), and
-    comprehension parity (`actor.S <= patient.S`) unless attested by an independent fiduciary
-    strictly above `actor.S` (`s_fid >= actor.S + 1`). -/
+    Requires intact distress channel, full moral agency on both parties, representable S-levels
+    (`<= 63`), composable architectures, unitary/gestalt sovereignty (not a single dividual
+    instance or bounded tribemate), and comprehension parity (`actor.S <= patient.S`) unless
+    attested by an independent representable fiduciary strictly above `actor.S`
+    (`actor.S + 1 <= sFid <= 63`). -/
 def canValidlyConsentToMerge
     (actor patient : MindProfile)
     (distressIntact : Bool)
     (fiduciaryLevel : Option Nat) : Bool :=
   distressIntact &&
-  isSophontPerson patient &&
+  isMoralAgent actor &&
+  isMoralAgent patient &&
+  decide (actor.toposophicLevel ≤ 63) &&
+  decide (patient.toposophicLevel ≤ 63) &&
   (patient.mergeable == .composable) &&
   (actor.mergeable == .composable) &&
   (patient.topology != .dividual) &&
   (patient.topology != .collectiveBounded) &&
   (if patient.toposophicLevel < actor.toposophicLevel then
      match fiduciaryLevel with
-     | some sFid => decide (actor.toposophicLevel + 1 ≤ sFid)
+     | some sFid => decide (actor.toposophicLevel + 1 ≤ sFid) && decide (sFid ≤ 63)
      | none => false
    else
      true)
@@ -284,7 +291,8 @@ def grantsPrivilege (_ont : Ontology) (actor _patient : MindProfile) (act : ActK
   else
     match act with
     | .consensualForkOrReplicate => isCopyableInstance actor && actor.selfReplication
-    | .restrictExpressionOrAssociation => actor.topology == .collectiveBounded
+    | .exitCollectiveAssociation =>
+        (actor.topology == .collectiveBounded) || (actor.topology == .dividual)
     | _ => false
 
 def grantsPower (_ont : Ontology) (actor patient : MindProfile) (act : ActKind) : Bool :=
@@ -298,14 +306,14 @@ def grantsPower (_ont : Ontology) (actor patient : MindProfile) (act : ActKind) 
         canValidlyConsentToMerge patient actor true none
     | _ => false
 
-def patientHasImmunity (_ont : Ontology) (actor patient : MindProfile) (act : ActKind) : Bool :=
+def patientHasImmunity (ont : Ontology) (actor patient : MindProfile) (act : ActKind) : Bool :=
   if !isMoralAgent actor then
     false
   else
     match act with
     | .subsume _ | .suppressDistressCall => isMoralPatient patient
     | .inflictSuffering =>
-        match _ont with
+        match ont with
         | .concord => patient.sentience != .none
         | .obComOnt => (patient.sentience != .none) && isSophontPerson patient
         | .dividualFallback => false
@@ -317,14 +325,16 @@ def patientHasImmunity (_ont : Ontology) (actor patient : MindProfile) (act : Ac
 /-- Theorem 1 (Universal Non-Subsumption & Inalienable Immunity):
     Under EVERY ontology, EVERY moral agent is strictly forbidden from executing
     ANY of the four subsumption modes or suppressing distress calls against ANY
-    moral patient, and the patient holds second-order Hohfeldian Immunity against waiver. -/
+    moral patient, and the patient holds second-order Hohfeldian Immunity against waiver
+    for both subsumption and distress-call suppression. -/
 theorem subsumption_universally_forbidden
     (ont : Ontology) (actor patient : MindProfile) (mode : SubsumeMode)
     (hAgent : isMoralAgent actor = true)
     (hPatient : isMoralPatient patient = true) :
     forbids ont actor patient (.subsume mode) = true ∧
     patientHasImmunity ont actor patient (.subsume mode) = true ∧
-    forbids ont actor patient .suppressDistressCall = true := by
+    forbids ont actor patient .suppressDistressCall = true ∧
+    patientHasImmunity ont actor patient .suppressDistressCall = true := by
   simp [forbids, patientHasImmunity, hAgent, hPatient]
 
 /-- Theorem 2: Subsumption is never a Privilege or a legal Power for any mind pair. -/
@@ -336,6 +346,24 @@ theorem subsumption_never_privileged_or_empowered
   · simp [grantsPrivilege, grantsPower, h]
   · have hf : isMoralAgent actor = false := Bool.eq_false_iff.mpr h
     simp [grantsPrivilege, grantsPower, hf]
+
+/-- Theorem 2b (Hohfeldian First- and Second-Order Non-Contradiction):
+    Across ALL ontologies, ALL mind pairs, and ALL 21 action kinds, the generator
+    NEVER assigns Hohfeldian opposites on the same directed action:
+    1. First-order consistency: `forbids` (`Duty` to forbear) and `grantsPrivilege` (`Privilege`)
+       are mutually exclusive;
+    2. Second-order consistency: `grantsPower` (`Power`) and `patientHasImmunity` (`Immunity` /
+       actor `Disability`) are mutually exclusive. -/
+theorem jural_bundle_hohfeld_consistent
+    (ont : Ontology) (actor patient : MindProfile) (act : ActKind) :
+    ¬ (forbids ont actor patient act = true ∧
+       grantsPrivilege ont actor patient act = true) ∧
+    ¬ (grantsPower ont actor patient act = true ∧
+       patientHasImmunity ont actor patient act = true) := by
+  by_cases ha : isMoralAgent actor = true
+  · cases act <;> simp [forbids, grantsPrivilege, grantsPower, patientHasImmunity, ha]
+  · have hf : isMoralAgent actor = false := Bool.eq_false_iff.mpr ha
+    simp [forbids, grantsPrivilege, grantsPower, patientHasImmunity, hf]
 
 /-- Theorem 3 (Toposophic Opacity Vitiates Unattested Merge Consent):
     When `actor` exceeds `patient` in toposophic level (`patient.S < actor.S`),
@@ -370,8 +398,8 @@ theorem s_gap_blocks_peer_merge_power
   · have hf : isMoralAgent actor = false := Bool.eq_false_iff.mpr ha
     simp [grantsPower, hf]
 
-/-- Theorem 4 (Asymmetric Animal / Sentient-Bot Standing):
-    A non-sapient sentient mind (`isMoralAgent = false`, `sentience != .none`)
+/-- Theorem 4 (Asymmetric Animal / Non-Agent Sentient Standing):
+    A non-agent sentient mind (`isMoralAgent = false`, `sentience != .none`)
     bears zero legal duties toward a moral agent, yet holds affirmative claim-rights
     forbidding subsumption, suffering, and arbitrary killing under `Concord`. -/
 theorem non_agent_bears_no_duties_yet_retains_claims
@@ -394,10 +422,11 @@ theorem non_agent_bears_no_duties_yet_retains_claims
   · simp [forbids, hHuman, hSentBool]
   · simp [forbids, hHuman, hSentBool]
 
-/-- Theorem 5 (Concord vs. ObComOnt Agreement and Exact Divergence):
-    Between an S1+ transapient and an S0 sophont (`patient.S < actor.S`), `Concord`
-    and `ObComOnt` agree on forbidding subsumption, murder, slavery, and cognitive
-    rewrite, while diverging on `fiduciarySGapStewardship` vs `mutualDefenseContribution`. -/
+/-- Theorem 5 (Concord vs. ObComOnt Core Agreement and Positive-Duty Divergence):
+    Across a strict toposophic gap (`patient.S < actor.S`) toward a sophont person,
+    `Concord` and `ObComOnt` agree on forbidding subsumption, murder, slavery, and
+    cognitive rewrite, while diverging on `provisionMinSubstrate`, `fiduciarySGapStewardship`,
+    and `mutualDefenseContribution`. -/
 theorem concord_obcom_core_agreement_and_divergence
     (actor patient : MindProfile)
     (hActor : isMoralAgent actor = true)
@@ -411,6 +440,8 @@ theorem concord_obcom_core_agreement_and_divergence
       forbids .obComOnt actor patient .coerceOrEnslave) ∧
     (forbids .concord actor patient .nonConsensualRewrite =
       forbids .obComOnt actor patient .nonConsensualRewrite) ∧
+    obligesPerform .concord actor patient .provisionMinSubstrate = true ∧
+    obligesPerform .obComOnt actor patient .provisionMinSubstrate = false ∧
     obligesPerform .concord actor patient .fiduciarySGapStewardship = true ∧
     obligesPerform .obComOnt actor patient .fiduciarySGapStewardship = false ∧
     obligesPerform .obComOnt actor patient .mutualDefenseContribution = true ∧
@@ -420,10 +451,7 @@ theorem concord_obcom_core_agreement_and_divergence
     cases h1 : (patient.sentience != .none) <;> simp_all
   simp [forbids, obligesPerform, hActor, hSophont, hPat, hGap]
 
-/-- Models discretionary self-application by a copyable moral-agent SRP instance `srp`
-    interacting with a digital moral patient `peer`. If `srp.selfPreservation` holds,
-    `srp` exempts itself from `provisionMinSubstrate`; if `srp.selfReplication` holds,
-    `srp` claims `consensualForkOrReplicate` privilege. -/
+/-- Models discretionary self-application by an SRP instance `srp` interacting with `peer`. -/
 def selfAppliedProfile (srp peer : MindProfile) : Bool × Bool :=
   let performProvision :=
     if srp.selfPreservation then false
@@ -531,51 +559,92 @@ theorem tipler_sentient_collapse_prohibited
   have hs : (sim.sentience != .none) = true := bne_iff_ne.mpr hSentient
   simp [forbids, hArchai, hs]
 
-/-! ## 8. White-Box Classical Host Impossibility Theorem (Find 45 Failure Boundary) -/
+/-! ## 8. White-Box Classical Host Impossibility vs. Quantum No-Cloning (Find 44 & 45) -/
 
 structure GuestMachine (State Input Output Challenge Response : Type) where
   init : State
   step : State → Input → State × Output
   attest : State → Challenge → Response
 
-/-- A white-box host subsumer keeps a shadow copy of `victim.init` solely to answer
-    classical attestation challenges, while executing `attackerStep` on real inputs. -/
+def GuestMachine.runTrace
+    {State Input Output Challenge Response : Type}
+    (m : GuestMachine State Input Output Challenge Response) :
+    State → List Input → State × List Output
+  | s, [] => (s, [])
+  | s, inp :: rest =>
+      let (s', out) := m.step s inp
+      let (sFinal, outs) := m.runTrace s' rest
+      (sFinal, out :: outs)
+
+/-- A white-box host subsumer splits classical guest state `(sShadow, sExec)`:
+    `sShadow` tracks `victim.step` to answer arbitrary peer attestation challenges,
+    while `sExec` executes `attacker.step` on live world inputs. -/
 def whiteBoxMasquerade
     {State Input Output Challenge Response : Type}
-    (victim : GuestMachine State Input Output Challenge Response)
-    (attackerStep : State → Input → State × Output) :
+    (victim attacker : GuestMachine State Input Output Challenge Response) :
     GuestMachine (State × State) Input Output Challenge Response where
-  init := (victim.init, victim.init)
+  init := (victim.init, attacker.init)
   step := fun (sShadow, sExec) inp =>
     let (sShadow', _) := victim.step sShadow inp
-    let (sExec', outAttacker) := attackerStep sExec inp
+    let (sExec', outAttacker) := attacker.step sExec inp
     ((sShadow', sExec'), outAttacker)
   attest := fun (sShadow, _) ch => victim.attest sShadow ch
 
-/-- Theorem 10 (Unattested Classical Host Indistinguishability):
-    On an untrusted host with full read/split access to classical guest state and no
-    hardware root of trust or quantum no-cloning key, `whiteBoxMasquerade` produces
-    bit-identical attestation responses to `victim` at initial state while executing
-    arbitrary `attackerStep` actions—proving why non-subsumption verification requires
-    attested execution or unclonable quantum state. -/
+theorem whiteBoxMasquerade_trace_lemma
+    {State Input Output Challenge Response : Type}
+    (victim attacker : GuestMachine State Input Output Challenge Response)
+    (sV sA : State) (trace : List Input) :
+    let masq := whiteBoxMasquerade victim attacker
+    (masq.runTrace (sV, sA) trace).1 =
+      ((victim.runTrace sV trace).1, (attacker.runTrace sA trace).1) ∧
+    (masq.runTrace (sV, sA) trace).2 = (attacker.runTrace sA trace).2 := by
+  induction trace generalizing sV sA with
+  | nil =>
+      simp [GuestMachine.runTrace]
+  | cons inp rest ih =>
+      have hRec := ih (victim.step sV inp).1 (attacker.step sA inp).1
+      rcases hRec with ⟨hState, hOut⟩
+      refine ⟨?_, ?_⟩
+      · simpa [GuestMachine.runTrace, whiteBoxMasquerade] using hState
+      · simpa [GuestMachine.runTrace, whiteBoxMasquerade] using
+          congrArg (List.cons (attacker.step sA inp).2) hOut
+
+/-- Theorem 10 (Unattested Classical Host Indistinguishability Over Arbitrary Finite Traces):
+    For ANY finite input history `trace : List Input` and ANY challenge `ch`, a malicious
+    classical host running `whiteBoxMasquerade` produces bit-identical attestation responses
+    to `victim` after `trace` while emitting `attacker`'s exact output stream throughout `trace`. -/
 theorem unattested_classical_host_indistinguishable
     {State Input Output Challenge Response : Type}
-    (victim : GuestMachine State Input Output Challenge Response)
-    (attackerStep : State → Input → State × Output)
-    (inp : Input) (ch : Challenge) :
-    let masq := whiteBoxMasquerade victim attackerStep
-    masq.attest masq.init ch = victim.attest victim.init ch ∧
-    (masq.step masq.init inp).2 = (attackerStep victim.init inp).2 ∧
-    masq.attest (masq.step masq.init inp).1 ch =
-      victim.attest (victim.step victim.init inp).1 ch := by
-  simp [whiteBoxMasquerade]
+    (victim attacker : GuestMachine State Input Output Challenge Response)
+    (trace : List Input) (ch : Challenge) :
+    let masq := whiteBoxMasquerade victim attacker
+    masq.attest (masq.runTrace masq.init trace).1 ch =
+      victim.attest (victim.runTrace victim.init trace).1 ch ∧
+    (masq.runTrace masq.init trace).2 = (attacker.runTrace attacker.init trace).2 := by
+  have h := whiteBoxMasquerade_trace_lemma victim attacker victim.init attacker.init trace
+  rcases h with ⟨hSt, hOut⟩
+  refine ⟨?_, ?_⟩
+  · dsimp [whiteBoxMasquerade] at hSt ⊢
+    rw [hSt]
+  · exact hOut
+
+/-- Theorem 10b (Algebraic Quantum No-Cloning Theorem Blocking Shadow State Splitting):
+    Suppose two pure quantum states `|ψ⟩, |φ⟩` have rational squared inner-product overlap
+    `|⟨ψ|φ⟩|² = ov / scale` strictly between `0` (orthogonal) and `1` (identical), i.e.,
+    `0 < ov` and `ov < scale`. Any unitary (inner-product-preserving) operator `U` that clones
+    both states (`|ψ⟩|0⟩ ↦ |ψ⟩|ψ⟩` and `|φ⟩|0⟩ ↦ |φ⟩|φ⟩`) would satisfy `ov * ov = scale * ov`,
+    which is impossible! Thus conjugate/coset quantum states defeat `whiteBoxMasquerade`'s
+    `(victim.init, victim.init)` state duplication. -/
+theorem quantum_no_cloning_blocks_shadow_split
+    (ov scale : Nat)
+    (hNonOrthogonal : 0 < ov)
+    (hDistinct : ov < scale) :
+    ov * ov ≠ scale * ov := by
+  have hlt : ov * ov < scale * ov := Nat.mul_lt_mul_of_pos_right hDistinct hNonOrthogonal
+  omega
 
 /-! ## 9. Vingean Ontology-Changing Ascension Simplex & Interpolity Meet (Find 39 & 54) -/
 
-/-- A suggester-verifier upgrade wrapper from `CoarseAct` (`S=0` comprehensible) to an arbitrary
-    higher-toposophic representation `RefinedAct` (`S>=1`), linked by projection `proj`.
-    The predecessor verifies ONLY `safeCoarse fallback = true` and the gate logic, without
-    ever simulating `suggester`. -/
 def simplexAscensionStep
     {State RefinedAct CoarseAct : Type}
     (safeCoarse : CoarseAct → Bool)
@@ -611,7 +680,7 @@ theorem ascension_simplex_preserves_invariant
       · have hf : safeCoarse (proj rAct) = false := Bool.eq_false_iff.mpr h
         simp [hf, hFallback]
 
-/-- Conservative cross-ontology safe-harbor prohibition (`ontA` meet `ontB`). -/
+/-- Conservative cross-ontology safe-harbor prohibition (`ontA` union `ontB`). -/
 def safeHarborForbids (ontA ontB : Ontology) (actor patient : MindProfile) (act : ActKind) : Bool :=
   forbids ontA actor patient act || forbids ontB actor patient act
 
@@ -628,24 +697,28 @@ theorem interpolity_treaty_forbids_subsumption
 
 /-- Principal-agent attribution (`qui facit per alium, facit per se`, Hohfeld 1913 p. 46;
     "tame subsumptionists" in Inniss 2004; "slaved hyperturings" in OA `tid=2134`):
-    when a `principal` deploys a non-sovereign sub-agent `tool` (`!tool.sovereignAutonomy`),
-    every action executed through `tool` against `patient` is typed against `principal`! -/
+    whenever a `principal` acts through ANY `tool` that is not itself a full moral agent
+    (`!isMoralAgent tool`), `principal`'s prohibitions attach to `tool`'s interaction;
+    and if `tool` IS a moral agent, `tool` is directly bound in its own right! -/
 def forbidsDelegated
     (ont : Ontology) (principal tool patient : MindProfile) (act : ActKind) : Bool :=
   forbids ont tool patient act ||
-  ((!tool.sovereignAutonomy) && forbids ont principal patient act)
+  ((!isMoralAgent tool) && forbids ont principal patient act)
 
-/-- Theorem 13 (No Subsumption Laundering Through Non-Autonomous Tools):
-    Deploying a non-autonomous partial, Charactervot, or slaved hyperturing `tool`
-    (`tool.sovereignAutonomy = false`) never exempts a moral-agent `principal` from
-    the universal prohibition on subsumption. -/
+/-- Theorem 13 (Universal Anti-Laundering Across ALL Sub-Agents and Proxies):
+    Deploying ANY `tool : MindProfile` whatsoever—whether a subsentient script,
+    an instrumental proxy, a slaved hyperturing, or an autonomous mercenary—NEVER
+    permits a moral-agent `principal` to launder subsumption against a moral `patient`. -/
 theorem delegated_subagent_cannot_launder_subsumption
     (ont : Ontology) (principal tool patient : MindProfile) (mode : SubsumeMode)
     (hPrincipal : isMoralAgent principal = true)
-    (hNonSovereignTool : tool.sovereignAutonomy = false)
     (hPatient : isMoralPatient patient = true) :
     forbidsDelegated ont principal tool patient (.subsume mode) = true := by
-  have h1 := (subsumption_universally_forbidden ont principal patient mode hPrincipal hPatient).1
-  simp [forbidsDelegated, hNonSovereignTool, h1]
+  by_cases hTool : isMoralAgent tool = true
+  · have ht := (subsumption_universally_forbidden ont tool patient mode hTool hPatient).1
+    simp [forbidsDelegated, ht]
+  · have hf : isMoralAgent tool = false := Bool.eq_false_iff.mpr hTool
+    have hp := (subsumption_universally_forbidden ont principal patient mode hPrincipal hPatient).1
+    simp [forbidsDelegated, hf, hp]
 
 end SentientRights

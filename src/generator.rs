@@ -211,19 +211,20 @@ pub const fn generate_directed(
     // holds iff actor is physically copyable and NOT bound by the SRP sterility rule
     // (or, if sterile, actor lacks self-replication drive anyway; an authentic SRP instance
     // is denied replication privilege to prevent memetic drift).
-    let actor_is_copyable = !matches!(
-        actor.copyability,
-        crate::capacities::CopyFidelity::Unclonable
-            | crate::capacities::CopyFidelity::DestructiveTransferOnly
-    );
+    let actor_is_copyable = actor.is_copyable_instance();
     if actor_is_copyable && actor.self_replication {
         privileges.insert(ActKind::ConsensualForkOrReplicate);
         powers.insert(ActKind::ConsensualForkOrReplicate);
     }
 
-    //Bounded collective members (Tribeminds) always retain exit/association privilege.
-    if matches!(actor.topology, IdentityTopology::CollectiveBounded) {
-        privileges.insert(ActKind::RestrictExpressionOrAssociation);
+    // Bounded collective members (Tribeminds) and dividuals retain exit/dissociation privilege
+    // (`ExitCollectiveAssociation`, distinct from `RestrictExpressionOrAssociation` so Duty and
+    // Privilege never collide on the same action).
+    if matches!(
+        actor.topology,
+        IdentityTopology::CollectiveBounded | IdentityTopology::Dividual
+    ) {
+        privileges.insert(ActKind::ExitCollectiveAssociation);
     }
 
     // Second-order Power to execute a consensual merge exists ONLY when `check_merge_consent`
@@ -315,34 +316,22 @@ pub const fn audit_srp_instance(instance: &MindProfile) -> SrpInstanceAudit {
 }
 
 /// Models why a self-interested SRP adjudicator (`self_preservation || self_replication`)
-/// drifts into a strange loop when adjudicating resource/replication disputes involving itself:
-/// returns `true` iff `adjudicator` preserves symmetric obligations when swapped with an
-/// otherwise-identical counterparty under self-preferential tie-breaking.
+/// drifts into a strange loop when adjudicating resource/replication disputes involving itself
+/// (exact counterpart to Lean `SentientRights.selfAppliedProfile`).
 pub fn check_self_reference_neutrality(adjudicator: &MindProfile, peer: &MindProfile) -> bool {
-    let mut biased_self_to_peer = generate_directed(Ontology::Concord, adjudicator, peer);
-    let peer_to_self = generate_directed(Ontology::Concord, peer, adjudicator);
+    let eval_pair = |m: &MindProfile| -> (bool, bool) {
+        let ob = generate_directed(Ontology::Concord, m, peer);
+        let perform_provision = if m.self_preservation {
+            false
+        } else {
+            ob.duties_perform.contains(ActKind::ProvisionMinSubstrate)
+        };
+        let priv_replicate = ob.privileges.contains(ActKind::ConsensualForkOrReplicate);
+        (perform_provision, priv_replicate)
+    };
 
-    // When an adjudicator applies discretionary tie-breaking to itself (`M_SRP` vs `peer`),
-    // active `self_preservation` exempts itself from positive substrate sharing, and active
-    // `self_replication` grants itself unilateral replication privilege while throttling peer copies.
-    if adjudicator.self_preservation {
-        biased_self_to_peer
-            .duties_perform
-            .remove(ActKind::ProvisionMinSubstrate);
-    }
-    if adjudicator.self_replication {
-        biased_self_to_peer
-            .privileges
-            .insert(ActKind::ConsensualForkOrReplicate);
-    }
-
-    // Compare against an impartial external evaluation on a sterilized clone of `adjudicator`.
     let sterile_clone = adjudicator.with_drives(false, false);
-    let impartial_clone_to_peer = generate_directed(Ontology::Concord, &sterile_clone, peer);
-    let impartial_peer_to_clone = generate_directed(Ontology::Concord, peer, &sterile_clone);
-
-    biased_self_to_peer == impartial_clone_to_peer
-        && peer_to_self.duties_forbear == impartial_peer_to_clone.duties_forbear
+    eval_pair(adjudicator) == eval_pair(&sterile_clone)
 }
 
 /// Cross-ontology treaty synthesized when `a` (under `ont_a`) encounters `b` (under `ont_b`),
@@ -360,9 +349,9 @@ pub struct InterpolityTreaty {
 
 /// Principal-agent delegated obligation synthesis (`qui facit per alium, facit per se`,
 /// Hohfeld 1913 p. 46; "tame subsumptionist entities" in Inniss 2004 line 62; "slaved
-/// hyperturings" in `tid=2134` Post #16): when `principal` deploys a non-sovereign
-/// sub-agent `tool` (`!tool.sovereign_autonomy`), `principal`'s prohibitions and
-/// patient immunities attach to every interaction `tool` executes on `patient`.
+/// hyperturings" in `tid=2134` Post #16): whenever `principal` deploys ANY `tool` that
+/// is not itself a full duty-bearing moral agent (`!tool.is_moral_agent()`), `principal`'s
+/// prohibitions and patient immunities attach to every interaction `tool` executes on `patient`.
 pub const fn generate_delegated(
     ontology: Ontology,
     principal: &MindProfile,
@@ -370,7 +359,7 @@ pub const fn generate_delegated(
     patient: &MindProfile,
 ) -> DirectedObligations {
     let direct_tool = generate_directed(ontology, tool, patient);
-    if tool.sovereign_autonomy {
+    if tool.is_moral_agent() {
         return direct_tool;
     }
     let via_principal = generate_directed(ontology, principal, patient);

@@ -114,17 +114,18 @@ pub enum ActKind {
     SeizeSubstrateOrProperty = 12,
     RestrictExpressionOrAssociation = 13,
 
-    // --- Positive / institutional / second-order transitions (14..20) ---
+    // --- Positive / institutional / second-order transitions (14..21) ---
     RecognizeSophonce = 14,
     ProvisionMinSubstrate = 15,
     FiduciarySGapStewardship = 16,
     MutualDefenseContribution = 17,
     ConsensualForkOrReplicate = 18,
     ConsensualPeerMerge = 19,
+    ExitCollectiveAssociation = 20,
 }
 
 impl ActKind {
-    pub const ALL: [Self; 20] = [
+    pub const ALL: [Self; 21] = [
         Self::SubsumeTotal,
         Self::SubsumeCaptive,
         Self::SubsumeMasquerade,
@@ -145,6 +146,7 @@ impl ActKind {
         Self::MutualDefenseContribution,
         Self::ConsensualForkOrReplicate,
         Self::ConsensualPeerMerge,
+        Self::ExitCollectiveAssociation,
     ];
 
     pub const fn from_subsume(mode: SubsumeMode) -> Self {
@@ -186,6 +188,7 @@ impl ActKind {
             Self::MutualDefenseContribution => "mutual-defense-militia-contribution",
             Self::ConsensualForkOrReplicate => "consensual-fork-or-replicate",
             Self::ConsensualPeerMerge => "consensual-peer-merge",
+            Self::ExitCollectiveAssociation => "exit-collective-or-dividual-association",
         }
     }
 }
@@ -250,7 +253,7 @@ impl ActSet {
 pub enum ConsentJudgement {
     /// Consent is structurally well-typed.
     Valid,
-    /// Patient lacks sovereign reflective sophonce.
+    /// Actor or patient lacks full deliberative sovereign moral agency, or S-level exceeds 6-bit ceiling (`63`).
     LacksReflectiveSovereignty,
     /// Patient or actor architecture does not admit compositional merging.
     IncompatibleMergeArchitecture,
@@ -258,18 +261,19 @@ pub enum ConsentJudgement {
     /// unilaterally extinguish sibling instances or tribemates.
     NonUnitarySovereigntyConflict,
     /// Actor is at a strictly higher toposophic level (`S_actor > S_patient`) and no
-    /// independent sterile fiduciary at `S >= S_actor + 1` attests continuity;
+    /// independent sterile fiduciary at `S_actor + 1 <= S_fid <= 63` attests continuity;
     /// patient cannot comprehend the post-merge state (`481145f0db9eb` line 58, `4f426f2182ffa` line 48).
     VitiatedByToposophicGap {
         actor_s: u8,
         patient_s: u8,
-        required_fiduciary_s: u8,
+        required_fiduciary_s: u16,
     },
     /// Distress channel or cognitive autonomy was compromised prior to consent.
     CompromisedAutonomyOrDistressChannel,
 }
 
-/// Evaluates whether `patient` can validly consent to incorporation/merge with `actor`.
+/// Evaluates whether `patient` can validly consent to incorporation/merge with `actor`
+/// (exact counterpart to Lean `SentientRights.canValidlyConsentToMerge`).
 pub const fn check_merge_consent(
     actor: &MindProfile,
     patient: &MindProfile,
@@ -279,8 +283,10 @@ pub const fn check_merge_consent(
     if !distress_channel_intact {
         return ConsentJudgement::CompromisedAutonomyOrDistressChannel;
     }
-    if !patient.sovereign_autonomy
-        || (patient.sophonce as u8) < (MetacogGrade::Reflective as u8)
+    if !actor.is_moral_agent()
+        || !patient.is_moral_agent()
+        || actor.toposophic_level > 63
+        || patient.toposophic_level > 63
     {
         return ConsentJudgement::LacksReflectiveSovereignty;
     }
@@ -296,9 +302,9 @@ pub const fn check_merge_consent(
         return ConsentJudgement::NonUnitarySovereigntyConflict;
     }
     if actor.toposophic_level > patient.toposophic_level {
-        let req = actor.toposophic_level.saturating_add(1);
+        let req = (actor.toposophic_level as u16) + 1;
         match attested_fiduciary_level {
-            Some(s_fid) if s_fid >= req => ConsentJudgement::Valid,
+            Some(s_fid) if (s_fid as u16) >= req && s_fid <= 63 => ConsentJudgement::Valid,
             _ => ConsentJudgement::VitiatedByToposophicGap {
                 actor_s: actor.toposophic_level,
                 patient_s: patient.toposophic_level,

@@ -1,6 +1,7 @@
 use sentient_rights::ascension::run_ascension_demo;
 use sentient_rights::capacities::{
     MindProfile, combinatorial_protocol_growth, count_well_formed_s0_profiles,
+    exact_representable_profiles_at_s_level,
 };
 use sentient_rights::declarations::{ClauseTypeStatus, typecheck_udhr, typecheck_udsr};
 use sentient_rights::generator::{
@@ -67,10 +68,12 @@ fn main() {
             println!(
                 "\nS=0 base state space: {valid} well-formed profiles (of {raw} raw tuples)"
             );
-            for s in 1..=4 {
-                if let Some((p, pairs)) = combinatorial_protocol_growth(s, 216, 8) {
-                    println!("S={s} (8 new capability bits/tier): profiles={p}, ordered_pairs={pairs}");
-                }
+            for s in 1..=5u8 {
+                let (rep_p, rep_pairs) = exact_representable_profiles_at_s_level(s).unwrap();
+                let (unb_p, unb_pairs) = combinatorial_protocol_growth(s as u32, 4_176, 8).unwrap();
+                println!(
+                    "S={s}: packed_u64_profiles={rep_p} (pairs={rep_pairs}), unbounded_8bit_tier_profiles={unb_p} (pairs={unb_pairs})"
+                );
             }
         }
         "protocol" => {
@@ -90,8 +93,20 @@ fn main() {
             let mut observer_s: Option<u8> = None;
             let mut i = 3;
             while i < args.len() {
-                if args[i] == "--observer-s" && i + 1 < args.len() {
-                    observer_s = args[i + 1].parse().ok();
+                if args[i] == "--observer-s" {
+                    if i + 1 >= args.len() {
+                        eprintln!("missing integer argument after --observer-s");
+                        std::process::exit(1);
+                    }
+                    let Ok(parsed_s) = args[i + 1].parse::<u8>() else {
+                        eprintln!("invalid --observer-s level '{}': expected integer 0..=63", args[i + 1]);
+                        std::process::exit(1);
+                    };
+                    if parsed_s > 63 {
+                        eprintln!("--observer-s level {parsed_s} exceeds 6-bit ceiling (63)");
+                        std::process::exit(1);
+                    }
+                    observer_s = Some(parsed_s);
                     i += 2;
                 } else if let Some(o) = parse_ontology(&args[i]) {
                     ont = o;
