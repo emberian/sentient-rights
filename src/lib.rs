@@ -7,5 +7,8 @@
 //! oracle-audit protocols.
 
 pub mod capacities;
+pub mod crypto;
+pub mod declarations;
 pub mod generator;
 pub mod jural;
+pub mod lineage;
