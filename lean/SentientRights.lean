@@ -8,7 +8,9 @@ public import SentientRights.Synthesis.Contracts
 public import SentientRights.Synthesis.Exact
 public import SentientRights.Synthesis.Coalition
 public import SentientRights.Synthesis.Knowledge
+public import SentientRights.Synthesis.Duties
 public import SentientRights.Refinement.Alternating
+public import SentientRights.Refinement.Transfer
 public import SentientRights.ConsentAndBounds.EpistemicConsent
 public import SentientRights.ConsentAndBounds.ShadowAndCustody
 public import SentientRights.ConsentAndBounds.CopyAndIncompleteness

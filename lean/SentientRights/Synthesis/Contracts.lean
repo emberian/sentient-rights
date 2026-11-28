@@ -164,7 +164,7 @@ theorem conservation (s : TransferState d₁ d₂ R) (draw keep : Bool) :
   simp only [tick, debt, charge, spend]
   omega
 
-private theorem draw_preserves (s : TransferState d₁ d₂ R)
+theorem draw_preserves (s : TransferState d₁ d₂ R)
     (funded : s.debt ≤ s.balance.val) (hs : s.served = true) (u : Bool) :
     (s.tick true u).served = true ∧ (s.tick true u).debt ≤ (s.tick true u).balance.val := by
   have accounting := s.conservation true u

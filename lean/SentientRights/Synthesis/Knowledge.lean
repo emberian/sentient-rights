@@ -323,6 +323,27 @@ theorem knowledge_region_of_injective (inj : Function.Injective view) {s : S}
 
 end Knowledge
 
+/-- Memory matters under partial observation. In the blind switching plant
+the controller that counts its own moves always knows the state and wins;
+no rule that reads only the present observation does. The memoryless region
+of `Finite.lean` therefore under-approximates what an observer can enforce,
+and the knowledge arena is the exact answer. -/
+theorem recall_strictly_beats_memoryless :
+    (⟨{false}, Finset.singleton_nonempty _⟩ : Belief Bool) ∈
+        (switchingControls.knowledgeArena (fun _ => ())).winningRegion ∧
+      false ∉ switchingControls.uniformWinningRegion (fun _ => ()) := by
+  refine ⟨?_, uniform_region_strict_separation.2⟩
+  let K := switchingControls.knowledgeArena (fun _ : Bool => ())
+  apply K.F.le_gfp (a := {B | ∃ b, B.val = {b}}) _ ⟨false, rfl⟩
+  rintro B ⟨b, hB⟩
+  refine ⟨by simp [K, knowledgeArena, switchingControls], fun q _ => ⟨b, ?_, fun t ht => ⟨!b, ?_⟩⟩⟩
+  · simp [K, knowledgeArena, hB, switchingControls]
+  · have inPost : t ∈ switchingControls.post B.val q b := ht
+    change (if h' : _ then _ else _ : Belief Bool).val = _
+    rw [dif_pos inPost]
+    ext x
+    simp [refine, post, hB, switchingControls]
+
 end SynthesisArena
 end SentientRights
 
