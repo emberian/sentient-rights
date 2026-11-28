@@ -3,12 +3,16 @@ use sentient_rights::capacities::{
     MindProfile, combinatorial_protocol_growth, count_well_formed_s0_profiles,
     exact_representable_profiles_at_s_level,
 };
+use sentient_rights::cyberdemocracy::run_cyberdemocracy_demo;
 use sentient_rights::declarations::{ClauseTypeStatus, typecheck_udhr, typecheck_udsr};
+use sentient_rights::econometrics::{InterstellarInstrument, evaluate_interstellar_instrument};
 use sentient_rights::generator::{
     Ontology, audit_srp_instance, generate_bilateral, project_for_observer,
     synthesize_interpolity_treaty,
 };
+use sentient_rights::lineage::{CopyGrade, CopyRegime, Frac, LineageLedger};
 use sentient_rights::oracles::run_oracle_audit_demo;
+use sentient_rights::quantum_unclonable::run_quantum_unclonable_audit;
 use sentient_rights::subsumption::run_subsumption_exercise;
 use sentient_rights::tribemind::run_tribemind_demo;
 
@@ -35,9 +39,12 @@ fn print_usage() {
   sentient-rights treaty <concord|obcom|dip> <actor> <concord|obcom|dip> <patient>
   sentient-rights check <udhr|udsr> <actor> <patient>
   sentient-rights trace-subsumption
+  sentient-rights trace-quantum-unclonable
   sentient-rights trace-oracle-audit
   sentient-rights trace-ascension
-  sentient-rights trace-tribemind"
+  sentient-rights trace-tribemind
+  sentient-rights trace-cyberdemocracy
+  sentient-rights trace-econometrics"
     );
 }
 
@@ -237,6 +244,77 @@ fn main() {
             println!("Protocols of Tribehood: Coherence, Alone-Time, and Clean Fission (Find 42):");
             for (name, outcome) in run_tribemind_demo() {
                 println!("  {name}\n    -> {outcome:?}");
+            }
+        }
+        "trace-quantum-unclonable" => {
+            println!("Quantum Subspace-Coset Unclonable Policy Audit (Find 44):");
+            for d in [2usize, 3] {
+                let audit = run_quantum_unclonable_audit(d);
+                println!(
+                    "  n={} qubits (subspace d={}): honest={:.6}, post_collapse_forgery={:.6}, cnot_split_dual_x={:.6}, max_split_survival={:.6}",
+                    audit.qubits_per_token,
+                    audit.subspace_dim_d,
+                    audit.honest_single_instance_prob,
+                    audit.post_collapse_forgery_prob,
+                    audit.cnot_split_dual_x_prob,
+                    audit.max_split_survival_prob
+                );
+            }
+        }
+        "trace-cyberdemocracy" => {
+            println!("Endogenous-Preference Cyberdemocracy & Dissent Provocation (Find 56):");
+            for row in run_cyberdemocracy_demo() {
+                println!("  {row:?}");
+            }
+        }
+        "trace-econometrics" => {
+            println!("Light-Cone Interstellar Econometrics & Lineage Settlement (Find 52):");
+            let mut ledger = LineageLedger::new(CopyRegime::IndividualistSplit);
+            let root = ledger.genesis(MindProfile::forkable_upload());
+            ledger
+                .fork(
+                    root,
+                    MindProfile::forkable_upload(),
+                    CopyGrade::Alpha,
+                    false,
+                    Frac::new(1, 3).unwrap(),
+                )
+                .unwrap();
+            let cases = [
+                (
+                    "Continuous-margin future (1 yr window across 20 ly)",
+                    InterstellarInstrument::ContinuousMarginFuture {
+                        distance_ly: 20.0,
+                        margin_call_window_years: 1.0,
+                    },
+                ),
+                (
+                    "Unescrowed off-system deed (30 ly, 5%/yr political upheaval)",
+                    InterstellarInstrument::UnescrowedOffSystemDeed {
+                        distance_ly: 30.0,
+                        annual_expropriation_hazard: 0.05,
+                        gross_yield_rate: 0.03,
+                    },
+                ),
+                (
+                    "Escrowed Krugman cargo tranche settled across forked DIP lineage",
+                    InterstellarInstrument::EscrowedLineageTranche {
+                        distance_ly: 20.0,
+                        transit_years: 25.0,
+                        planetary_rate: 0.02,
+                        creditor_root_lineage_id: root,
+                    },
+                ),
+                (
+                    "Chartered Foundation under sterile SRP steward",
+                    InterstellarInstrument::CharteredFoundationCustody {
+                        steward_profile: MindProfile::authentic_srp_instance(),
+                        charter_horizon_years: 500,
+                    },
+                ),
+            ];
+            for (label, inst) in &cases {
+                println!("  {label}\n    -> {:?}", evaluate_interstellar_instrument(inst, &ledger));
             }
         }
         "treaty" => {
