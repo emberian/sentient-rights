@@ -3,6 +3,7 @@ module
 public import SentientRights.Core.Constitution
 public import SentientRights.Synthesis.Finite
 public import Mathlib.Tactic.DeriveFintype
+public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Sum
 public import Mathlib.Data.Fintype.Sigma
@@ -319,6 +320,10 @@ theorem concurrent_request_realizable_iff (d₁ d₂ R : Nat) :
     change (requested d₁ d₂ R q).debt ≤ R
     obtain ⟨a,b⟩ := q
     cases a <;> cases b <;> simp [requested, debt] <;> omega
+
+theorem computed_concurrent_request_iff (d₁ d₂ R : Nat) :
+    none ∈ (requestArena d₁ d₂ R).computeWinningFinset ↔ d₁ + d₂ ≤ R :=
+  (requestArena ..).mem_computeWinningFinset_iff_mem_winningRegion.trans (concurrent_request_realizable_iff ..)
 
 end TransferState
 
