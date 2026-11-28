@@ -176,6 +176,8 @@ pub enum GrantRejection {
     MissingBoundOutcomeCertificate,
     #[error("invalid outcome proof")]
     InvalidOutcomeProof,
+    #[error("a pinpointing dispute requires distinct terminal claims")]
+    UndisputedEndpoint,
     #[error("fiduciary lacks independence")]
     ConflictedFiduciary,
     #[error("live state differs from commitment")]
@@ -195,10 +197,10 @@ impl From<rusqlite::Error> for GrantRejection {
 }
 type Result<T> = std::result::Result<T, GrantRejection>;
 
-/// The operational question is whether an increasing counter lands exactly on
-/// the requested value before crossing it. The executor commits its own trace,
-/// including every checkpoint and stride. Different strides can skip a target.
-/// Building this trusted index takes linear work once per live trace.
+/// A trusted executor indexes its own 2^k inert steps. A node commits the
+/// midpoint register and both subtrees. The live header binds the initial and
+/// terminal registers. Building the index is linear, once, at the executor.
+/// The patient receives only the header opening and one bisection path.
 pub struct CounterTrace {
     checkpoints: Vec<u64>,
     strides: Vec<u64>,
@@ -209,6 +211,10 @@ fn counter_step(before: u64, stride: u64) -> Option<u64> {
     before.checked_add(stride).filter(|_| stride != 0)
 }
 
+fn trace_commitment(start: u64, end: u64, depth: u32, root: Digest) -> Digest {
+    digest("counter-trace", &(start, end, depth, root))
+}
+
 impl CounterTrace {
     pub fn new(start: u64, strides: Vec<u64>) -> Result<Self> {
         if !strides.len().is_power_of_two() {
@@ -216,20 +222,24 @@ impl CounterTrace {
         }
         let mut checkpoints = vec![start];
         let mut leaves = Vec::with_capacity(strides.len());
-        let mut before = start;
+        let mut register = start;
         for &stride in &strides {
-            let after = counter_step(before, stride).ok_or(GrantRejection::InvalidOutcomeProof)?;
-            leaves.push(digest("counter-step", &(before, stride)));
-            checkpoints.push(after);
-            before = after;
+            register = counter_step(register, stride).ok_or(GrantRejection::InvalidOutcomeProof)?;
+            checkpoints.push(register);
+            leaves.push(digest("counter-step", &stride));
         }
         let mut levels = vec![leaves];
         while levels.last().unwrap().len() > 1 {
+            let half = 1usize << (levels.len() - 1);
             let parents = levels
                 .last()
                 .unwrap()
                 .chunks_exact(2)
-                .map(|pair| digest("counter-fork", &(pair[0], pair[1])))
+                .enumerate()
+                .map(|(i, pair)| {
+                    let midpoint = checkpoints[(2 * i + 1) * half];
+                    digest("counter-fork", &(midpoint, pair[0], pair[1]))
+                })
                 .collect();
             levels.push(parents);
         }
@@ -241,43 +251,64 @@ impl CounterTrace {
     }
 
     pub fn commitment(&self) -> Digest {
-        digest(
-            "counter-trace",
-            &(self.depth(), self.levels.last().unwrap()[0]),
+        trace_commitment(
+            self.checkpoints[0],
+            *self.checkpoints.last().unwrap(),
+            self.depth(),
+            self.levels.last().unwrap()[0],
         )
     }
     pub fn depth(&self) -> u32 {
         self.strides.len().ilog2()
     }
 
-    /// Bisect the monotone checkpoints to pinpoint the first landing >= target.
-    pub fn pinpoint(&self, target: u64) -> Result<StepProof> {
-        let end = self.checkpoints.partition_point(|&n| n < target);
-        if end == 0 || end >= self.checkpoints.len() {
-            return Err(GrantRejection::InvalidOutcomeProof);
+    /// The rival may choose a new answer after seeing each midpoint query.
+    /// Agreement moves the common start right. Disagreement moves the two
+    /// distinct endpoints left. Each exchange opens one authenticated fork.
+    pub fn pinpoint(&self, mut rival: impl FnMut(usize) -> u64) -> Result<StepProof> {
+        let n = self.strides.len();
+        let rival_end = rival(n);
+        if rival_end == self.checkpoints[n] {
+            return Err(GrantRejection::UndisputedEndpoint);
         }
-        let step = end - 1;
-        let mut pos = step;
-        let mut siblings = Vec::with_capacity(self.depth() as usize);
-        for level in &self.levels[..self.depth() as usize] {
-            siblings.push(level[pos ^ 1]);
-            pos >>= 1;
+        let mut rounds = Vec::with_capacity(self.depth() as usize);
+        let mut index = 0;
+        for level in (0..self.depth() as usize).rev() {
+            let left = 2 * index;
+            let mid = (left + 1) << level;
+            let reference_mid = self.checkpoints[mid];
+            let rival_mid = rival(mid);
+            index = left + usize::from(reference_mid == rival_mid);
+            rounds.push(Midpoint {
+                reference_mid,
+                rival_mid,
+                sibling: self.levels[level][index ^ 1],
+            });
         }
         Ok(StepProof {
-            step: step as u64,
-            before: self.checkpoints[step],
-            stride: self.strides[step],
-            siblings,
+            initial: self.checkpoints[0],
+            reference_end: self.checkpoints[n],
+            rival_end,
+            rounds,
+            stride: self.strides[index],
         })
     }
 }
 
 #[derive(Clone, Debug)]
+pub struct Midpoint {
+    pub reference_mid: u64,
+    pub rival_mid: u64,
+    pub sibling: Digest,
+}
+
+#[derive(Clone, Debug)]
 pub struct StepProof {
-    pub step: u64,
-    pub before: u64,
+    pub initial: u64,
+    pub reference_end: u64,
+    pub rival_end: u64,
+    pub rounds: Vec<Midpoint>,
     pub stride: u64,
-    pub siblings: Vec<Digest>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -287,31 +318,50 @@ pub struct ProofWork {
 }
 
 impl StepProof {
-    pub fn verify(&self, live_state: Digest, target: u64) -> Result<ProofWork> {
-        let k = self.siblings.len();
-        if k >= 64
-            || self.step >= 1u64 << k
-            || counter_step(self.before, self.stride) != Some(target)
+    /// Resolve the disputed endpoint under the independently read live root.
+    /// The reference side is bound to the executor. The rival is untrusted.
+    pub fn verify(&self, live_state: Digest, claimed_endpoint: u64) -> Result<ProofWork> {
+        if self.rounds.len() >= 64 || self.reference_end == self.rival_end {
+            return Err(GrantRejection::InvalidOutcomeProof);
+        }
+        let mut before = self.initial;
+        let mut endpoints = (self.reference_end, self.rival_end);
+        for m in &self.rounds {
+            if m.reference_mid == m.rival_mid {
+                before = m.reference_mid;
+            } else {
+                endpoints = (m.reference_mid, m.rival_mid);
+            }
+        }
+
+        let mut work = ProofWork {
+            step_evaluations: 0,
+            path_checks: 0,
+        };
+        let mut node = digest("counter-step", &self.stride);
+        for m in self.rounds.iter().rev() {
+            let (left, right) = if m.reference_mid == m.rival_mid {
+                (m.sibling, node)
+            } else {
+                (node, m.sibling)
+            };
+            node = digest("counter-fork", &(m.reference_mid, left, right));
+            work.path_checks += 1;
+        }
+        if trace_commitment(self.initial, self.reference_end, work.path_checks, node) != live_state
         {
             return Err(GrantRejection::InvalidOutcomeProof);
         }
-        let mut h = digest("counter-step", &(self.before, self.stride));
-        let mut pos = self.step;
-        let mut work = ProofWork {
-            step_evaluations: 1,
-            path_checks: 0,
+        let after = counter_step(before, self.stride).ok_or(GrantRejection::InvalidOutcomeProof)?;
+        work.step_evaluations += 1;
+        let verdict = if after == endpoints.0 {
+            self.reference_end
+        } else if after == endpoints.1 {
+            self.rival_end
+        } else {
+            return Err(GrantRejection::InvalidOutcomeProof);
         };
-        for sibling in &self.siblings {
-            let children = if pos & 1 == 0 {
-                (h, *sibling)
-            } else {
-                (*sibling, h)
-            };
-            h = digest("counter-fork", &children);
-            pos >>= 1;
-            work.path_checks += 1;
-        }
-        if digest("counter-trace", &(work.path_checks, h)) != live_state {
+        if verdict != claimed_endpoint {
             return Err(GrantRejection::InvalidOutcomeProof);
         }
         Ok(work)
@@ -322,6 +372,23 @@ pub enum OutcomeEvidence<'a> {
     None,
     Step(&'a StepProof),
     Fiduciary(&'a IndependentFiduciaryCert),
+}
+
+/// Facts observed by the executor when a transformation actually took place.
+#[derive(Debug, Serialize)]
+pub struct ObservedMutation {
+    pub subject: PartyId,
+    pub actor: PartyId,
+    pub before: Digest,
+    pub after: Digest,
+    pub units: u64,
+    pub argument: u64,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum MutationAuthority {
+    Preauthorized(Digest),
+    Unauthorized,
 }
 
 pub struct AuthorizationLedger {
@@ -345,6 +412,8 @@ impl AuthorizationLedger {
             CREATE TABLE IF NOT EXISTS grants (seq INTEGER PRIMARY KEY, digest BLOB UNIQUE NOT NULL,
                 issuer BLOB NOT NULL, id BLOB NOT NULL, record BLOB NOT NULL, UNIQUE(issuer,id));
             CREATE TABLE IF NOT EXISTS revocations (target BLOB PRIMARY KEY, certificate BLOB NOT NULL);
+            CREATE TABLE IF NOT EXISTS mutations (seq INTEGER PRIMARY KEY, epoch BLOB NOT NULL,
+                observation BLOB NOT NULL, authority BLOB);
             CREATE TABLE IF NOT EXISTS interventions (subject BLOB, actor BLOB, epoch BLOB NOT NULL,
                 last_prior_grant INTEGER NOT NULL, PRIMARY KEY(subject,actor));
             COMMIT;")?;
@@ -399,18 +468,54 @@ impl AuthorizationLedger {
         epoch(&self.db)
     }
 
-    pub fn record_unauthorized_mutation(&mut self, subject: PartyId, actor: PartyId) -> Result<()> {
+    /// Match evidence to the observed actor, input, effect and cost. Receipt,
+    /// grant lookup and first-intervention ordering share one write transaction.
+    pub fn observe_mutation(
+        &mut self,
+        event: &ObservedMutation,
+        evidence: Option<&SignedExercise>,
+    ) -> Result<MutationAuthority> {
         let tx = self
             .db
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
-        incapacity(&tx, subject)?;
+        incapacity(&tx, event.subject)?;
+        let mut authority = None;
+        if let Some(request) = evidence {
+            let x = &request.exercise;
+            if x.actor == event.actor
+                && x.subject == event.subject
+                && x.op == Operation::Transform
+                && x.context == event.after
+                && x.units == event.units
+                && x.argument == event.argument
+            {
+                match Self::check_exercise(&tx, request, event.before, OutcomeEvidence::None) {
+                    Ok(_) => authority = Some(x.grant),
+                    Err(e @ GrantRejection::Storage(_)) => return Err(e),
+                    Err(_) => {}
+                }
+            }
+        }
         tx.execute(
-            "INSERT OR IGNORE INTO interventions SELECT ?,?,epoch,
-            (SELECT COALESCE(MAX(seq),0) FROM grants) FROM clock",
-            params![subject, actor],
+            "INSERT INTO mutations(epoch,observation,authority) SELECT epoch,?,? FROM clock",
+            params![
+                bincode::serialize(event).expect("in-memory observation encoding"),
+                authority
+            ],
         )?;
+        let finding = match authority {
+            Some(id) => MutationAuthority::Preauthorized(id),
+            None => {
+                tx.execute(
+                    "INSERT OR IGNORE INTO interventions SELECT ?,?,epoch,
+                    (SELECT COALESCE(MAX(seq),0) FROM grants) FROM clock",
+                    params![event.subject, event.actor],
+                )?;
+                MutationAuthority::Unauthorized
+            }
+        };
         tx.commit()?;
-        Ok(())
+        Ok(finding)
     }
 
     pub fn register(&mut self, signed: &SignedGrant) -> Result<Digest> {
@@ -506,15 +611,24 @@ impl AuthorizationLedger {
         outcome: OutcomeEvidence<'_>,
     ) -> Result<Option<ProofWork>> {
         let tx = self.db.transaction()?;
+        Self::check_exercise(&tx, request, live_state, outcome)
+    }
+
+    fn check_exercise(
+        tx: &Connection,
+        request: &SignedExercise,
+        live_state: Digest,
+        outcome: OutcomeEvidence<'_>,
+    ) -> Result<Option<ProofWork>> {
         let x = &request.exercise;
         if !authentic(x.actor, &digest("exercise", x), &request.signature) {
             return Err(GrantRejection::InvalidSignature);
         }
-        let now = epoch(&tx)?;
+        let now = epoch(tx)?;
         if x.epoch != now {
             return Err(GrantRejection::Epoch);
         }
-        let g = chain(&tx, x.grant, x.actor, now)?;
+        let g = chain(tx, x.grant, x.actor, now)?;
         if g.subject_vk != x.subject || g.grantee_vk != x.actor {
             return Err(GrantRejection::Scope);
         }
@@ -534,7 +648,7 @@ impl AuthorizationLedger {
         }
         if x.op == Operation::Refuse
             && x.actor != x.subject
-            && (!incapacity(&tx, x.subject)?
+            && (!incapacity(tx, x.subject)?
                 || g.issuer_vk != x.subject
                 || g.parent_grant_digest.is_some()
                 || g.delegable
