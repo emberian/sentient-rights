@@ -59,9 +59,9 @@ theorem Sustains.plays_contract {π : PlayHistory S Q C U → S → Q → Option
 /-- The representation theorem for this fragment. A legally playing mechanism
 keeps the protection against every request sequence and every disturbance
 exactly when the start is in the winning region and, at every position its
-plays can reach, it answers every request from the synthesized contract. The
-contract is sound and complete for realizations, and it never removes a
-request. -/
+plays can reach, it answers every request from the synthesized contract. A
+mechanism here is any function of the full play history and state; the
+requests and disturbances are the arena's. -/
 theorem sustains_iff_follows_contract (π : PlayHistory S Q C U → S → Q → Option C)
     (legal : A.PlaysLegally π) (s : S) :
     A.Sustains π [] s ↔ s ∈ A.winningRegion ∧
@@ -92,10 +92,9 @@ theorem sustains_iff_follows_contract (π : PlayHistory S Q C U → S → Q → 
           exact ih _ _ (.step reach hq hc played hu) ((A.mem_contract.mp hc').2 _ hu) sub
     exact fun k => key k [] s .refl win
 
-/-- Maximal permissiveness. At a winning state a control belongs to the
-synthesized contract exactly when some mechanism that keeps the protection
-plays it there. No sound contract is more permissive, and none of the
-contract's permissions is idle. -/
+/-- No permission of the contract is idle. At a winning state a control
+belongs to the synthesized contract exactly when some mechanism that keeps
+the protection plays it there. -/
 theorem contract_is_exactly_what_realizations_play {s : S} (win : s ∈ A.winningRegion)
     {q : Q} (hq : q ∈ A.requests s) (c : C) :
     c ∈ A.synthesizedContract s q ↔
@@ -139,6 +138,37 @@ theorem contract_is_exactly_what_realizations_play {s : S} (win : s ∈ A.winnin
   · rintro ⟨π, legal, sustains, played⟩
     obtain ⟨c', hc', played'⟩ := sustains.plays_contract legal hq
     exact Option.some.inj (played'.symm.trans played) ▸ hc'
+
+/-- Plays that answer every request from a given table of permitted controls. -/
+inductive TableReach (Γ : S → Q → Finset C) (start : S) : S → Prop
+  | initial : TableReach Γ start start
+  | next {t q c u} : TableReach Γ start t → q ∈ A.requests t → c ∈ Γ t q → c ∈ A.controls t q →
+      u ∈ A.disturbances t q c → TableReach Γ start (A.step t q c u)
+
+omit [Fintype S] [DecidableEq S] in
+/-- A table is sound from `s` when every play that follows it stays safe and
+every request met on such a play has a permitted legal control. Then every
+state the table reaches is winning. -/
+theorem sound_table_stays_winning (Γ : S → Q → Finset C) (s : S)
+    (sound : ∀ t, A.TableReach Γ s t → A.safe t = true ∧
+      ∀ q ∈ A.requests t, ∃ c ∈ Γ t q, c ∈ A.controls t q)
+    {t : S} (reach : A.TableReach Γ s t) : t ∈ A.winningRegion := by
+  apply A.F.le_gfp (a := {t | A.TableReach Γ s t}) _ reach
+  intro t ht
+  refine ⟨(sound t ht).1, fun q hq => ?_⟩
+  obtain ⟨c, hΓ, hc⟩ := (sound t ht).2 q hq
+  exact ⟨c, hc, fun u hu => .next ht hq hΓ hc hu⟩
+
+/-- Maximal permissiveness. Any sound table of permitted controls, however it
+was obtained, permits along its own plays only controls of the synthesized
+contract. -/
+theorem synthesized_contract_is_most_permissive (Γ : S → Q → Finset C) (s : S)
+    (sound : ∀ t, A.TableReach Γ s t → A.safe t = true ∧
+      ∀ q ∈ A.requests t, ∃ c ∈ Γ t q, c ∈ A.controls t q)
+    {t : S} (reach : A.TableReach Γ s t) {q : Q} (hq : q ∈ A.requests t) {c : C}
+    (permitted : c ∈ Γ t q) (legal : c ∈ A.controls t q) : c ∈ A.synthesizedContract t q :=
+  A.mem_contract.mpr ⟨legal, fun _ hu =>
+    sound_table_stays_winning Γ s sound (.next reach hq permitted legal hu)⟩
 
 /-- Realizability in one line: a state is winning exactly when some legally
 playing mechanism sustains the protection from it. -/

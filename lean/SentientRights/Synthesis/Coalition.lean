@@ -149,7 +149,7 @@ def Protects (M : EncounterGame P S O A) (B C : Finset P) (safe : S → Bool) (s
     ∀ t, ProtReach M B C ρ s t → safe t = true
 
 /-- The greatest fixed point is exactly the set of states from which the
-mechanism coalition can protect. -/
+mechanism coalition can protect, acting as one controller that sees the state. -/
 theorem winning_iff_protects (disjoint : Disjoint B C) (s : S) :
     s ∈ (M.protectionArena B C safe).winningRegion ↔ Protects M B C safe s := by
   classical
@@ -256,9 +256,8 @@ theorem operator_iff_effective (s : S) (X : Set S) :
     have hp' : p ∈ C := hp
     simp [assemble, restrict, hp']
 
-/-- Recruiting more parties into the mechanism can only enlarge the region.
-In particular what an untrusted party can be guarded against by the others
-(`C`) is contained in what is realizable when that party follows the contract. -/
+/-- Moving parties from the adversarial side into the mechanism can only
+enlarge the region. -/
 theorem coalition_mono (sub : C ⊆ D) :
     (M.protectionArena B C safe).winningRegion ⊆ (M.protectionArena B D safe).winningRegion := by
   let Ar := M.protectionArena B C safe
@@ -356,12 +355,13 @@ theorem unconstrained_party_is_dispensable {a : P} (ha : a ∉ B) (haC : a ∉ C
   rw [eq]
   exact .next reach hqB moved (mem_disturbances.mpr hv)
 
-/-- The duty of a needed party is derived, not listed. If the protection is
-realizable from `s` with `a` inside the mechanism and not without it, then on
-some play the contract permits from `s` the contract forbids `a` a move it is
-physically able to make, and guarding against `a` instead fails with a finite
-losing witness. -/
-theorem needed_party_has_derived_duty {a : P} (ha : a ∉ B) (haC : a ∉ C) {s : S}
+/-- A needed party is restricted. If the protection is realizable from `s`
+with `a` inside the mechanism and not without it, then on some play the
+contract permits from `s` there is a contract control whose `a` coordinate
+cannot be replaced by some move `a` is physically able to make, and guarding
+against `a` instead fails with a finite losing witness. The theorem gives
+existence of the restriction, not which move it is. -/
+theorem needed_party_is_restricted {a : P} (ha : a ∉ B) (haC : a ∉ C) {s : S}
     (with_a : s ∈ (M.protectionArena B (insert a C) safe).winningRegion)
     (without_a : s ∉ (M.protectionArena B C safe).winningRegion) :
     (∃ t, (M.protectionArena B (insert a C) safe).ContractReach s t ∧

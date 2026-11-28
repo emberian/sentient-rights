@@ -60,10 +60,11 @@ theorem custodian_alone_protects_iff (s : TransferState d₁ d₂ R) :
 
 /-- Duty reading, from the same operator. With no escrow and a pending
 transfer the protection is realizable only with the host inside the
-mechanism. The general theorem then yields a move the host is physically
-able to make and the contract forbids, and a finite defeat of the custodian
-acting alone. Nothing about hosts or withdrawal was listed as a rule. -/
-theorem host_duty_is_derived {d : Nat} (pending : 0 < d) :
+mechanism. The general theorem then yields a restriction on the host's own
+wire and a finite defeat of the custodian acting alone.
+`dual_coalition_synthesis` names the restriction: keeping supply is in the
+contract and withdrawing is not. -/
+theorem host_is_restricted_when_needed {d : Nat} (pending : 0 < d) :
     let M := (interface d 0 0).encounter
     let safe := (interface d 0 0).safe
     let Joint := M.protectionArena ∅ (insert false {true}) safe
@@ -79,7 +80,7 @@ theorem host_duty_is_derived {d : Nat} (pending : 0 < d) :
   have alone : ((interface d 0 0).arena false).winningRegion =
       (M.protectionArena ∅ {true} safe).winningRegion :=
     (interface d 0 0).arena_region_eq_coalition_region false
-  exact needed_party_has_derived_duty (Finset.notMem_empty _) (by decide)
+  exact needed_party_is_restricted (Finset.notMem_empty _) (by decide)
     (joint ▸ coop) (fun h => hostile (alone ▸ h))
 
 end TransferState
