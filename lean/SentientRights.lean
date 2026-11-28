@@ -92,12 +92,20 @@ structure MindProfile where
   transapientCaps : Nat
   deriving DecidableEq, Repr
 
+def allowedTransapientBound : Nat → Nat
+  | 0 => 1
+  | 1 => 256
+  | 2 => 65536
+  | 3 => 16777216
+  | _ => 4294967296
+
 def isWellFormed (m : MindProfile) : Bool :=
+  decide (m.toposophicLevel ≤ 63) &&
   (m.sophonce.rank < 1 || m.sapience.rank >= 1) &&
   (m.sophonce != .architectural || m.sapience == .deliberative) &&
   (!m.sovereignAutonomy || m.sophonce.rank >= 1) &&
   (m.toposophicLevel == 0 || (m.sophonce == .architectural && m.sapience == .deliberative)) &&
-  (m.toposophicLevel != 0 || m.transapientCaps == 0) &&
+  decide (m.transapientCaps < allowedTransapientBound m.toposophicLevel) &&
   !(m.substrate == .biological && m.copyability == .alphaClassical) &&
   !(m.copyability == .unclonable && m.topology == .dividual) &&
   !(m.topology == .dividual && m.mergeable == .noMerge) &&
@@ -617,5 +625,27 @@ theorem interpolity_treaty_forbids_subsumption
     safeHarborForbids ontA ontB actor patient (.subsume mode) = true := by
   have h1 := (subsumption_universally_forbidden ontA actor patient mode hAgent hPatient).1
   simp [safeHarborForbids, h1]
+
+/-- Principal-agent attribution (`qui facit per alium, facit per se`, Hohfeld 1913 p. 46;
+    "tame subsumptionists" in Inniss 2004; "slaved hyperturings" in OA `tid=2134`):
+    when a `principal` deploys a non-sovereign sub-agent `tool` (`!tool.sovereignAutonomy`),
+    every action executed through `tool` against `patient` is typed against `principal`! -/
+def forbidsDelegated
+    (ont : Ontology) (principal tool patient : MindProfile) (act : ActKind) : Bool :=
+  forbids ont tool patient act ||
+  ((!tool.sovereignAutonomy) && forbids ont principal patient act)
+
+/-- Theorem 13 (No Subsumption Laundering Through Non-Autonomous Tools):
+    Deploying a non-autonomous partial, Charactervot, or slaved hyperturing `tool`
+    (`tool.sovereignAutonomy = false`) never exempts a moral-agent `principal` from
+    the universal prohibition on subsumption. -/
+theorem delegated_subagent_cannot_launder_subsumption
+    (ont : Ontology) (principal tool patient : MindProfile) (mode : SubsumeMode)
+    (hPrincipal : isMoralAgent principal = true)
+    (hNonSovereignTool : tool.sovereignAutonomy = false)
+    (hPatient : isMoralPatient patient = true) :
+    forbidsDelegated ont principal tool patient (.subsume mode) = true := by
+  have h1 := (subsumption_universally_forbidden ont principal patient mode hPrincipal hPatient).1
+  simp [forbidsDelegated, hNonSovereignTool, h1]
 
 end SentientRights

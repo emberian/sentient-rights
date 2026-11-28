@@ -91,7 +91,11 @@ pub fn check_computation_legality(
         }
         ComputationSpec::MemeticHomeostasisLock { target_profile } => {
             let ob = generate_directed(ontology, operator, target_profile);
-            if ob.duties_forbear.contains(ActKind::NonConsensualRewrite)
+            let target_sophont = (target_profile.sophonce as u8)
+                >= (crate::capacities::MetacogGrade::Reflective as u8)
+                && target_profile.sovereign_autonomy;
+            if target_sophont
+                || ob.duties_forbear.contains(ActKind::NonConsensualRewrite)
                 || ob.duties_forbear.contains(ActKind::CoerceOrEnslave)
             {
                 ComputationVerdict::ProhibitedMemeticThralldomRewrite

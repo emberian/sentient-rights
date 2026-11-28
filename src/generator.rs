@@ -358,6 +358,37 @@ pub struct InterpolityTreaty {
     pub contested_positive_duties_a_to_b: ActSet,
 }
 
+/// Principal-agent delegated obligation synthesis (`qui facit per alium, facit per se`,
+/// Hohfeld 1913 p. 46; "tame subsumptionist entities" in Inniss 2004 line 62; "slaved
+/// hyperturings" in `tid=2134` Post #16): when `principal` deploys a non-sovereign
+/// sub-agent `tool` (`!tool.sovereign_autonomy`), `principal`'s prohibitions and
+/// patient immunities attach to every interaction `tool` executes on `patient`.
+pub const fn generate_delegated(
+    ontology: Ontology,
+    principal: &MindProfile,
+    tool: &MindProfile,
+    patient: &MindProfile,
+) -> DirectedObligations {
+    let direct_tool = generate_directed(ontology, tool, patient);
+    if tool.sovereign_autonomy {
+        return direct_tool;
+    }
+    let via_principal = generate_directed(ontology, principal, patient);
+    DirectedObligations {
+        duties_forbear: direct_tool.duties_forbear.union(via_principal.duties_forbear),
+        duties_perform: direct_tool.duties_perform.union(via_principal.duties_perform),
+        privileges: direct_tool
+            .privileges
+            .difference(via_principal.duties_forbear),
+        powers: direct_tool.powers.difference(via_principal.duties_forbear),
+        immunities_of_patient: direct_tool
+            .immunities_of_patient
+            .union(via_principal.immunities_of_patient),
+        transapient_obligation_bits: direct_tool.transapient_obligation_bits
+            | via_principal.transapient_obligation_bits,
+    }
+}
+
 /// Translates and reconciles obligations between `(ont_a, a)` and `(ont_b, b)`.
 pub const fn synthesize_interpolity_treaty(
     ont_a: Ontology,
@@ -574,5 +605,24 @@ mod tests {
         );
         assert!(check_self_reference_neutrality(&authentic, &upload));
         assert!(!check_self_reference_neutrality(&rogue, &upload));
+    }
+
+    #[test]
+    fn delegated_non_autonomous_tool_cannot_launder_subsumption() {
+        let principal = MindProfile::s1_transapient();
+        let slaved = MindProfile::slaved_hyperturing();
+        let vot = MindProfile::subsentient_charactervot();
+        let victim = MindProfile::forkable_upload();
+
+        // Direct check on non-autonomous tool has empty duties, whereas delegated attribution
+        // binds the principal's full non-subsumption prohibitions and patient immunities.
+        assert!(generate_directed(Ontology::Concord, &slaved, &victim)
+            .duties_forbear
+            .is_empty());
+        for tool in [slaved, vot] {
+            let del = generate_delegated(Ontology::Concord, &principal, &tool, &victim);
+            assert!(del.duties_forbear.contains_all(ActSet::ALL_SUBSUMPTION));
+            assert!(del.immunities_of_patient.contains_all(ActSet::ALL_SUBSUMPTION));
+        }
     }
 }
