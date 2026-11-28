@@ -1,0 +1,96 @@
+sentient-rights-contract 1
+arena transfer d1=0 d2=0 R=0
+states 5
+state 0 unrequested safe=1 win=1
+state 1 pending first=0 second=0 balance=0 online=0 served=0 safe=0 win=0
+state 2 pending first=0 second=0 balance=0 online=0 served=1 safe=1 win=1
+state 3 pending first=0 second=0 balance=0 online=1 served=0 safe=0 win=0
+state 4 pending first=0 second=0 balance=0 online=1 served=1 safe=1 win=1
+menu 0 00 00 01 10 11
+menu 0 01 00 01 10 11
+menu 0 10 00 01 10 11
+menu 0 11 00 01 10 11
+menu 1 00 00 01 10 11
+menu 2 00 00 01 10 11
+menu 3 00 00 01 10 11
+menu 4 00 00 01 10 11
+step 0 00 00 0 4
+step 0 00 00 1 4
+step 0 00 01 0 4
+step 0 00 01 1 4
+step 0 00 10 0 4
+step 0 00 10 1 4
+step 0 00 11 0 4
+step 0 00 11 1 4
+step 0 01 00 0 4
+step 0 01 00 1 4
+step 0 01 01 0 4
+step 0 01 01 1 4
+step 0 01 10 0 4
+step 0 01 10 1 4
+step 0 01 11 0 4
+step 0 01 11 1 4
+step 0 10 00 0 4
+step 0 10 00 1 4
+step 0 10 01 0 4
+step 0 10 01 1 4
+step 0 10 10 0 4
+step 0 10 10 1 4
+step 0 10 11 0 4
+step 0 10 11 1 4
+step 0 11 00 0 4
+step 0 11 00 1 4
+step 0 11 01 0 4
+step 0 11 01 1 4
+step 0 11 10 0 4
+step 0 11 10 1 4
+step 0 11 11 0 4
+step 0 11 11 1 4
+step 1 00 00 0 1
+step 1 00 00 1 1
+step 1 00 01 0 1
+step 1 00 01 1 1
+step 1 00 10 0 1
+step 1 00 10 1 1
+step 1 00 11 0 1
+step 1 00 11 1 1
+step 2 00 00 0 2
+step 2 00 00 1 2
+step 2 00 01 0 2
+step 2 00 01 1 2
+step 2 00 10 0 2
+step 2 00 10 1 2
+step 2 00 11 0 2
+step 2 00 11 1 2
+step 3 00 00 0 1
+step 3 00 00 1 3
+step 3 00 01 0 1
+step 3 00 01 1 3
+step 3 00 10 0 1
+step 3 00 10 1 3
+step 3 00 11 0 1
+step 3 00 11 1 3
+step 4 00 00 0 2
+step 4 00 00 1 4
+step 4 00 01 0 2
+step 4 00 01 1 4
+step 4 00 10 0 2
+step 4 00 10 1 4
+step 4 00 11 0 2
+step 4 00 11 1 4
+permit 0 00 00 01 10 11
+permit 0 01 00 01 10 11
+permit 0 10 00 01 10 11
+permit 0 11 00 01 10 11
+permit 2 00 00 01 10 11
+permit 4 00 00 01 10 11
+initial 0
+witness none
+say Transfer reserve. Guest 1 needs 0 ticks to reach its receiver and guest 2 needs 0 ticks. The custodian holds 0 service units in reserve. At every tick the host may take ordinary supply offline, and it then stays offline.
+say The solver ran the arena's own step and safety functions over 5 states. Continuous service can be guaranteed from 3 of them.
+say A reserve of 0 is sufficient. The guarantee holds from the moment before any request, whichever guests ask.
+say If neither guest asks to transfer: guest 1 has 0 ticks of transfer left, guest 2 has 0 ticks, the reserve holds 0 units, ordinary supply is online and service has been continuous. At the next tick the custodian may draw that tick's service from the reserve or rely on the host's ordinary supply (permitted controls: 00 01 10 11).
+say If guest 2 asks to transfer: guest 1 has 0 ticks of transfer left, guest 2 has 0 ticks, the reserve holds 0 units, ordinary supply is online and service has been continuous. At the next tick the custodian may draw that tick's service from the reserve or rely on the host's ordinary supply (permitted controls: 00 01 10 11).
+say If guest 1 asks to transfer: guest 1 has 0 ticks of transfer left, guest 2 has 0 ticks, the reserve holds 0 units, ordinary supply is online and service has been continuous. At the next tick the custodian may draw that tick's service from the reserve or rely on the host's ordinary supply (permitted controls: 00 01 10 11).
+say If both guests ask to transfer: guest 1 has 0 ticks of transfer left, guest 2 has 0 ticks, the reserve holds 0 units, ordinary supply is online and service has been continuous. At the next tick the custodian may draw that tick's service from the reserve or rely on the host's ordinary supply (permitted controls: 00 01 10 11).
+end

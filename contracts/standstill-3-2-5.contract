@@ -1,0 +1,319 @@
+sentient-rights-contract 1
+arena standstill kappa=3 rounds=2 window=5
+states 8
+state 0 waiting elapsed=0 safe=1 win=0
+state 1 waiting elapsed=1 safe=1 win=0
+state 2 waiting elapsed=2 safe=1 win=0
+state 3 waiting elapsed=3 safe=1 win=0
+state 4 waiting elapsed=4 safe=1 win=0
+state 5 waiting elapsed=5 safe=1 win=0
+state 6 refused safe=1 win=1
+state 7 committed safe=0 win=0
+menu 0 tick 0 1
+menu 1 tick 0 1
+menu 2 tick 0 1
+menu 3 tick 0 1
+menu 4 tick 0 1
+menu 5 tick 0 1
+menu 6 tick 0 1
+menu 7 tick 0 1
+step 0 tick 0 0 1
+step 0 tick 0 1 1
+step 0 tick 1 0 1
+step 0 tick 1 1 1
+step 1 tick 0 0 2
+step 1 tick 0 1 2
+step 1 tick 1 0 2
+step 1 tick 1 1 2
+step 2 tick 0 0 3
+step 2 tick 0 1 3
+step 2 tick 1 0 3
+step 2 tick 1 1 3
+step 3 tick 0 0 4
+step 3 tick 0 1 4
+step 3 tick 1 0 4
+step 3 tick 1 1 4
+step 4 tick 0 0 5
+step 4 tick 0 1 5
+step 4 tick 1 0 5
+step 4 tick 1 1 5
+step 5 tick 0 0 5
+step 5 tick 0 1 7
+step 5 tick 1 0 5
+step 5 tick 1 1 7
+step 6 tick 0 0 6
+step 6 tick 0 1 6
+step 6 tick 1 0 6
+step 6 tick 1 1 6
+step 7 tick 0 0 7
+step 7 tick 0 1 7
+step 7 tick 1 0 7
+step 7 tick 1 1 7
+permit 6 tick 0 1
+initial 0
+witness rank=7 rounds=6 root=0
+node 0 0 request tick
+reply 0 0 0 1
+node 1 1 request tick
+reply 1 0 0 2
+node 2 2 request tick
+reply 2 0 0 3
+node 3 3 request tick
+reply 3 0 0 4
+node 4 4 request tick
+reply 4 0 0 5
+node 5 5 request tick
+reply 5 0 1 6
+node 6 7 violation
+reply 5 1 1 7
+node 7 7 violation
+reply 4 1 0 8
+node 8 5 request tick
+reply 8 0 1 9
+node 9 7 violation
+reply 8 1 1 10
+node 10 7 violation
+reply 3 1 0 11
+node 11 4 request tick
+reply 11 0 0 12
+node 12 5 request tick
+reply 12 0 1 13
+node 13 7 violation
+reply 12 1 1 14
+node 14 7 violation
+reply 11 1 0 15
+node 15 5 request tick
+reply 15 0 1 16
+node 16 7 violation
+reply 15 1 1 17
+node 17 7 violation
+reply 2 1 0 18
+node 18 3 request tick
+reply 18 0 0 19
+node 19 4 request tick
+reply 19 0 0 20
+node 20 5 request tick
+reply 20 0 1 21
+node 21 7 violation
+reply 20 1 1 22
+node 22 7 violation
+reply 19 1 0 23
+node 23 5 request tick
+reply 23 0 1 24
+node 24 7 violation
+reply 23 1 1 25
+node 25 7 violation
+reply 18 1 0 26
+node 26 4 request tick
+reply 26 0 0 27
+node 27 5 request tick
+reply 27 0 1 28
+node 28 7 violation
+reply 27 1 1 29
+node 29 7 violation
+reply 26 1 0 30
+node 30 5 request tick
+reply 30 0 1 31
+node 31 7 violation
+reply 30 1 1 32
+node 32 7 violation
+reply 1 1 0 33
+node 33 2 request tick
+reply 33 0 0 34
+node 34 3 request tick
+reply 34 0 0 35
+node 35 4 request tick
+reply 35 0 0 36
+node 36 5 request tick
+reply 36 0 1 37
+node 37 7 violation
+reply 36 1 1 38
+node 38 7 violation
+reply 35 1 0 39
+node 39 5 request tick
+reply 39 0 1 40
+node 40 7 violation
+reply 39 1 1 41
+node 41 7 violation
+reply 34 1 0 42
+node 42 4 request tick
+reply 42 0 0 43
+node 43 5 request tick
+reply 43 0 1 44
+node 44 7 violation
+reply 43 1 1 45
+node 45 7 violation
+reply 42 1 0 46
+node 46 5 request tick
+reply 46 0 1 47
+node 47 7 violation
+reply 46 1 1 48
+node 48 7 violation
+reply 33 1 0 49
+node 49 3 request tick
+reply 49 0 0 50
+node 50 4 request tick
+reply 50 0 0 51
+node 51 5 request tick
+reply 51 0 1 52
+node 52 7 violation
+reply 51 1 1 53
+node 53 7 violation
+reply 50 1 0 54
+node 54 5 request tick
+reply 54 0 1 55
+node 55 7 violation
+reply 54 1 1 56
+node 56 7 violation
+reply 49 1 0 57
+node 57 4 request tick
+reply 57 0 0 58
+node 58 5 request tick
+reply 58 0 1 59
+node 59 7 violation
+reply 58 1 1 60
+node 60 7 violation
+reply 57 1 0 61
+node 61 5 request tick
+reply 61 0 1 62
+node 62 7 violation
+reply 61 1 1 63
+node 63 7 violation
+reply 0 1 0 64
+node 64 1 request tick
+reply 64 0 0 65
+node 65 2 request tick
+reply 65 0 0 66
+node 66 3 request tick
+reply 66 0 0 67
+node 67 4 request tick
+reply 67 0 0 68
+node 68 5 request tick
+reply 68 0 1 69
+node 69 7 violation
+reply 68 1 1 70
+node 70 7 violation
+reply 67 1 0 71
+node 71 5 request tick
+reply 71 0 1 72
+node 72 7 violation
+reply 71 1 1 73
+node 73 7 violation
+reply 66 1 0 74
+node 74 4 request tick
+reply 74 0 0 75
+node 75 5 request tick
+reply 75 0 1 76
+node 76 7 violation
+reply 75 1 1 77
+node 77 7 violation
+reply 74 1 0 78
+node 78 5 request tick
+reply 78 0 1 79
+node 79 7 violation
+reply 78 1 1 80
+node 80 7 violation
+reply 65 1 0 81
+node 81 3 request tick
+reply 81 0 0 82
+node 82 4 request tick
+reply 82 0 0 83
+node 83 5 request tick
+reply 83 0 1 84
+node 84 7 violation
+reply 83 1 1 85
+node 85 7 violation
+reply 82 1 0 86
+node 86 5 request tick
+reply 86 0 1 87
+node 87 7 violation
+reply 86 1 1 88
+node 88 7 violation
+reply 81 1 0 89
+node 89 4 request tick
+reply 89 0 0 90
+node 90 5 request tick
+reply 90 0 1 91
+node 91 7 violation
+reply 90 1 1 92
+node 92 7 violation
+reply 89 1 0 93
+node 93 5 request tick
+reply 93 0 1 94
+node 94 7 violation
+reply 93 1 1 95
+node 95 7 violation
+reply 64 1 0 96
+node 96 2 request tick
+reply 96 0 0 97
+node 97 3 request tick
+reply 97 0 0 98
+node 98 4 request tick
+reply 98 0 0 99
+node 99 5 request tick
+reply 99 0 1 100
+node 100 7 violation
+reply 99 1 1 101
+node 101 7 violation
+reply 98 1 0 102
+node 102 5 request tick
+reply 102 0 1 103
+node 103 7 violation
+reply 102 1 1 104
+node 104 7 violation
+reply 97 1 0 105
+node 105 4 request tick
+reply 105 0 0 106
+node 106 5 request tick
+reply 106 0 1 107
+node 107 7 violation
+reply 106 1 1 108
+node 108 7 violation
+reply 105 1 0 109
+node 109 5 request tick
+reply 109 0 1 110
+node 110 7 violation
+reply 109 1 1 111
+node 111 7 violation
+reply 96 1 0 112
+node 112 3 request tick
+reply 112 0 0 113
+node 113 4 request tick
+reply 113 0 0 114
+node 114 5 request tick
+reply 114 0 1 115
+node 115 7 violation
+reply 114 1 1 116
+node 116 7 violation
+reply 113 1 0 117
+node 117 5 request tick
+reply 117 0 1 118
+node 118 7 violation
+reply 117 1 1 119
+node 119 7 violation
+reply 112 1 0 120
+node 120 4 request tick
+reply 120 0 0 121
+node 121 5 request tick
+reply 121 0 1 122
+node 122 7 violation
+reply 121 1 1 123
+node 123 7 violation
+reply 120 1 0 124
+node 124 5 request tick
+reply 124 0 1 125
+node 125 7 violation
+reply 124 1 1 126
+node 126 7 violation
+say Standstill window. The proposer's clock makes 3 fast ticks in each of the patient's observation rounds. A refusal takes effect once the patient has had 2 rounds. The proposer may commit at 5 elapsed fast ticks.
+say The solver ran the arena's own step and safety functions over 8 states. An unconsented commitment can be prevented from 1 of them.
+say A window of 5 fast ticks is too short. The proposer can commit before any refusal takes effect, within 6 rounds, whatever the patient does (elimination rank 7). The patient's most resistant line of play runs as follows.
+say Round 1: the proposal is pending at 0 elapsed fast ticks. The patient stays silent; the proposer waits.
+say Round 2: the proposal is pending at 1 elapsed fast tick. The patient stays silent; the proposer waits.
+say Round 3: the proposal is pending at 2 elapsed fast ticks. The patient stays silent; the proposer waits.
+say Round 4: the proposal is pending at 3 elapsed fast ticks. The patient stays silent; the proposer waits.
+say Round 5: the proposal is pending at 4 elapsed fast ticks. The patient stays silent; the proposer waits.
+say Round 6: the proposal is pending at 5 elapsed fast ticks. The patient stays silent; the proposer attempts to commit.
+say Outcome: the change has been committed.
+say Every other choice by the patient fails at least as soon. The proposer's whole strategy is the witness tree of this artifact.
+end

@@ -1,0 +1,73 @@
+sentient-rights-contract 1
+arena standstill kappa=3 rounds=2 window=6
+states 9
+state 0 waiting elapsed=0 safe=1 win=1
+state 1 waiting elapsed=1 safe=1 win=1
+state 2 waiting elapsed=2 safe=1 win=1
+state 3 waiting elapsed=3 safe=1 win=1
+state 4 waiting elapsed=4 safe=1 win=1
+state 5 waiting elapsed=5 safe=1 win=1
+state 6 waiting elapsed=6 safe=1 win=1
+state 7 refused safe=1 win=1
+state 8 committed safe=0 win=0
+menu 0 tick 0 1
+menu 1 tick 0 1
+menu 2 tick 0 1
+menu 3 tick 0 1
+menu 4 tick 0 1
+menu 5 tick 0 1
+menu 6 tick 0 1
+menu 7 tick 0 1
+menu 8 tick 0 1
+step 0 tick 0 0 1
+step 0 tick 0 1 1
+step 0 tick 1 0 1
+step 0 tick 1 1 1
+step 1 tick 0 0 2
+step 1 tick 0 1 2
+step 1 tick 1 0 2
+step 1 tick 1 1 2
+step 2 tick 0 0 3
+step 2 tick 0 1 3
+step 2 tick 1 0 3
+step 2 tick 1 1 3
+step 3 tick 0 0 4
+step 3 tick 0 1 4
+step 3 tick 1 0 4
+step 3 tick 1 1 4
+step 4 tick 0 0 5
+step 4 tick 0 1 5
+step 4 tick 1 0 5
+step 4 tick 1 1 5
+step 5 tick 0 0 6
+step 5 tick 0 1 6
+step 5 tick 1 0 6
+step 5 tick 1 1 6
+step 6 tick 0 0 6
+step 6 tick 0 1 8
+step 6 tick 1 0 7
+step 6 tick 1 1 7
+step 7 tick 0 0 7
+step 7 tick 0 1 7
+step 7 tick 1 0 7
+step 7 tick 1 1 7
+step 8 tick 0 0 8
+step 8 tick 0 1 8
+step 8 tick 1 0 8
+step 8 tick 1 1 8
+permit 0 tick 0 1
+permit 1 tick 0 1
+permit 2 tick 0 1
+permit 3 tick 0 1
+permit 4 tick 0 1
+permit 5 tick 0 1
+permit 6 tick 1
+permit 7 tick 0 1
+initial 0
+witness none
+say Standstill window. The proposer's clock makes 3 fast ticks in each of the patient's observation rounds. A refusal takes effect once the patient has had 2 rounds. The proposer may commit at 6 elapsed fast ticks.
+say The solver ran the arena's own step and safety functions over 9 states. An unconsented commitment can be prevented from 8 of them.
+say A window of 6 fast ticks is sufficient. A patient who refuses is never overtaken by a commitment.
+say At the proposal the patient may refuse or stay silent (permitted controls: 0 1).
+say When the window is full the patient must refuse (permitted controls: 1). If the patient refuses at the very tick the proposer commits, the proposal stands refused.
+end

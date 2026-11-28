@@ -1,0 +1,1362 @@
+sentient-rights-contract 1
+arena transfer d1=4 d2=0 R=3
+states 81
+state 0 unrequested safe=1 win=0
+state 1 pending first=0 second=0 balance=0 online=0 served=0 safe=0 win=0
+state 2 pending first=0 second=0 balance=0 online=0 served=1 safe=1 win=1
+state 3 pending first=0 second=0 balance=0 online=1 served=0 safe=0 win=0
+state 4 pending first=0 second=0 balance=0 online=1 served=1 safe=1 win=1
+state 5 pending first=0 second=0 balance=1 online=0 served=0 safe=0 win=0
+state 6 pending first=0 second=0 balance=1 online=0 served=1 safe=1 win=1
+state 7 pending first=0 second=0 balance=1 online=1 served=0 safe=0 win=0
+state 8 pending first=0 second=0 balance=1 online=1 served=1 safe=1 win=1
+state 9 pending first=0 second=0 balance=2 online=0 served=0 safe=0 win=0
+state 10 pending first=0 second=0 balance=2 online=0 served=1 safe=1 win=1
+state 11 pending first=0 second=0 balance=2 online=1 served=0 safe=0 win=0
+state 12 pending first=0 second=0 balance=2 online=1 served=1 safe=1 win=1
+state 13 pending first=0 second=0 balance=3 online=0 served=0 safe=0 win=0
+state 14 pending first=0 second=0 balance=3 online=0 served=1 safe=1 win=1
+state 15 pending first=0 second=0 balance=3 online=1 served=0 safe=0 win=0
+state 16 pending first=0 second=0 balance=3 online=1 served=1 safe=1 win=1
+state 17 pending first=1 second=0 balance=0 online=0 served=0 safe=0 win=0
+state 18 pending first=1 second=0 balance=0 online=0 served=1 safe=1 win=0
+state 19 pending first=1 second=0 balance=0 online=1 served=0 safe=0 win=0
+state 20 pending first=1 second=0 balance=0 online=1 served=1 safe=1 win=0
+state 21 pending first=1 second=0 balance=1 online=0 served=0 safe=0 win=0
+state 22 pending first=1 second=0 balance=1 online=0 served=1 safe=1 win=1
+state 23 pending first=1 second=0 balance=1 online=1 served=0 safe=0 win=0
+state 24 pending first=1 second=0 balance=1 online=1 served=1 safe=1 win=1
+state 25 pending first=1 second=0 balance=2 online=0 served=0 safe=0 win=0
+state 26 pending first=1 second=0 balance=2 online=0 served=1 safe=1 win=1
+state 27 pending first=1 second=0 balance=2 online=1 served=0 safe=0 win=0
+state 28 pending first=1 second=0 balance=2 online=1 served=1 safe=1 win=1
+state 29 pending first=1 second=0 balance=3 online=0 served=0 safe=0 win=0
+state 30 pending first=1 second=0 balance=3 online=0 served=1 safe=1 win=1
+state 31 pending first=1 second=0 balance=3 online=1 served=0 safe=0 win=0
+state 32 pending first=1 second=0 balance=3 online=1 served=1 safe=1 win=1
+state 33 pending first=2 second=0 balance=0 online=0 served=0 safe=0 win=0
+state 34 pending first=2 second=0 balance=0 online=0 served=1 safe=1 win=0
+state 35 pending first=2 second=0 balance=0 online=1 served=0 safe=0 win=0
+state 36 pending first=2 second=0 balance=0 online=1 served=1 safe=1 win=0
+state 37 pending first=2 second=0 balance=1 online=0 served=0 safe=0 win=0
+state 38 pending first=2 second=0 balance=1 online=0 served=1 safe=1 win=0
+state 39 pending first=2 second=0 balance=1 online=1 served=0 safe=0 win=0
+state 40 pending first=2 second=0 balance=1 online=1 served=1 safe=1 win=0
+state 41 pending first=2 second=0 balance=2 online=0 served=0 safe=0 win=0
+state 42 pending first=2 second=0 balance=2 online=0 served=1 safe=1 win=1
+state 43 pending first=2 second=0 balance=2 online=1 served=0 safe=0 win=0
+state 44 pending first=2 second=0 balance=2 online=1 served=1 safe=1 win=1
+state 45 pending first=2 second=0 balance=3 online=0 served=0 safe=0 win=0
+state 46 pending first=2 second=0 balance=3 online=0 served=1 safe=1 win=1
+state 47 pending first=2 second=0 balance=3 online=1 served=0 safe=0 win=0
+state 48 pending first=2 second=0 balance=3 online=1 served=1 safe=1 win=1
+state 49 pending first=3 second=0 balance=0 online=0 served=0 safe=0 win=0
+state 50 pending first=3 second=0 balance=0 online=0 served=1 safe=1 win=0
+state 51 pending first=3 second=0 balance=0 online=1 served=0 safe=0 win=0
+state 52 pending first=3 second=0 balance=0 online=1 served=1 safe=1 win=0
+state 53 pending first=3 second=0 balance=1 online=0 served=0 safe=0 win=0
+state 54 pending first=3 second=0 balance=1 online=0 served=1 safe=1 win=0
+state 55 pending first=3 second=0 balance=1 online=1 served=0 safe=0 win=0
+state 56 pending first=3 second=0 balance=1 online=1 served=1 safe=1 win=0
+state 57 pending first=3 second=0 balance=2 online=0 served=0 safe=0 win=0
+state 58 pending first=3 second=0 balance=2 online=0 served=1 safe=1 win=0
+state 59 pending first=3 second=0 balance=2 online=1 served=0 safe=0 win=0
+state 60 pending first=3 second=0 balance=2 online=1 served=1 safe=1 win=0
+state 61 pending first=3 second=0 balance=3 online=0 served=0 safe=0 win=0
+state 62 pending first=3 second=0 balance=3 online=0 served=1 safe=1 win=1
+state 63 pending first=3 second=0 balance=3 online=1 served=0 safe=0 win=0
+state 64 pending first=3 second=0 balance=3 online=1 served=1 safe=1 win=1
+state 65 pending first=4 second=0 balance=0 online=0 served=0 safe=0 win=0
+state 66 pending first=4 second=0 balance=0 online=0 served=1 safe=1 win=0
+state 67 pending first=4 second=0 balance=0 online=1 served=0 safe=0 win=0
+state 68 pending first=4 second=0 balance=0 online=1 served=1 safe=1 win=0
+state 69 pending first=4 second=0 balance=1 online=0 served=0 safe=0 win=0
+state 70 pending first=4 second=0 balance=1 online=0 served=1 safe=1 win=0
+state 71 pending first=4 second=0 balance=1 online=1 served=0 safe=0 win=0
+state 72 pending first=4 second=0 balance=1 online=1 served=1 safe=1 win=0
+state 73 pending first=4 second=0 balance=2 online=0 served=0 safe=0 win=0
+state 74 pending first=4 second=0 balance=2 online=0 served=1 safe=1 win=0
+state 75 pending first=4 second=0 balance=2 online=1 served=0 safe=0 win=0
+state 76 pending first=4 second=0 balance=2 online=1 served=1 safe=1 win=0
+state 77 pending first=4 second=0 balance=3 online=0 served=0 safe=0 win=0
+state 78 pending first=4 second=0 balance=3 online=0 served=1 safe=1 win=0
+state 79 pending first=4 second=0 balance=3 online=1 served=0 safe=0 win=0
+state 80 pending first=4 second=0 balance=3 online=1 served=1 safe=1 win=0
+menu 0 00 00 01 10 11
+menu 0 01 00 01 10 11
+menu 0 10 00 01 10 11
+menu 0 11 00 01 10 11
+menu 1 00 00 01 10 11
+menu 2 00 00 01 10 11
+menu 3 00 00 01 10 11
+menu 4 00 00 01 10 11
+menu 5 00 00 01 10 11
+menu 6 00 00 01 10 11
+menu 7 00 00 01 10 11
+menu 8 00 00 01 10 11
+menu 9 00 00 01 10 11
+menu 10 00 00 01 10 11
+menu 11 00 00 01 10 11
+menu 12 00 00 01 10 11
+menu 13 00 00 01 10 11
+menu 14 00 00 01 10 11
+menu 15 00 00 01 10 11
+menu 16 00 00 01 10 11
+menu 17 00 00 01 10 11
+menu 18 00 00 01 10 11
+menu 19 00 00 01 10 11
+menu 20 00 00 01 10 11
+menu 21 00 00 01 10 11
+menu 22 00 00 01 10 11
+menu 23 00 00 01 10 11
+menu 24 00 00 01 10 11
+menu 25 00 00 01 10 11
+menu 26 00 00 01 10 11
+menu 27 00 00 01 10 11
+menu 28 00 00 01 10 11
+menu 29 00 00 01 10 11
+menu 30 00 00 01 10 11
+menu 31 00 00 01 10 11
+menu 32 00 00 01 10 11
+menu 33 00 00 01 10 11
+menu 34 00 00 01 10 11
+menu 35 00 00 01 10 11
+menu 36 00 00 01 10 11
+menu 37 00 00 01 10 11
+menu 38 00 00 01 10 11
+menu 39 00 00 01 10 11
+menu 40 00 00 01 10 11
+menu 41 00 00 01 10 11
+menu 42 00 00 01 10 11
+menu 43 00 00 01 10 11
+menu 44 00 00 01 10 11
+menu 45 00 00 01 10 11
+menu 46 00 00 01 10 11
+menu 47 00 00 01 10 11
+menu 48 00 00 01 10 11
+menu 49 00 00 01 10 11
+menu 50 00 00 01 10 11
+menu 51 00 00 01 10 11
+menu 52 00 00 01 10 11
+menu 53 00 00 01 10 11
+menu 54 00 00 01 10 11
+menu 55 00 00 01 10 11
+menu 56 00 00 01 10 11
+menu 57 00 00 01 10 11
+menu 58 00 00 01 10 11
+menu 59 00 00 01 10 11
+menu 60 00 00 01 10 11
+menu 61 00 00 01 10 11
+menu 62 00 00 01 10 11
+menu 63 00 00 01 10 11
+menu 64 00 00 01 10 11
+menu 65 00 00 01 10 11
+menu 66 00 00 01 10 11
+menu 67 00 00 01 10 11
+menu 68 00 00 01 10 11
+menu 69 00 00 01 10 11
+menu 70 00 00 01 10 11
+menu 71 00 00 01 10 11
+menu 72 00 00 01 10 11
+menu 73 00 00 01 10 11
+menu 74 00 00 01 10 11
+menu 75 00 00 01 10 11
+menu 76 00 00 01 10 11
+menu 77 00 00 01 10 11
+menu 78 00 00 01 10 11
+menu 79 00 00 01 10 11
+menu 80 00 00 01 10 11
+step 0 00 00 0 16
+step 0 00 00 1 16
+step 0 00 01 0 16
+step 0 00 01 1 16
+step 0 00 10 0 16
+step 0 00 10 1 16
+step 0 00 11 0 16
+step 0 00 11 1 16
+step 0 01 00 0 16
+step 0 01 00 1 16
+step 0 01 01 0 16
+step 0 01 01 1 16
+step 0 01 10 0 16
+step 0 01 10 1 16
+step 0 01 11 0 16
+step 0 01 11 1 16
+step 0 10 00 0 80
+step 0 10 00 1 80
+step 0 10 01 0 80
+step 0 10 01 1 80
+step 0 10 10 0 80
+step 0 10 10 1 80
+step 0 10 11 0 80
+step 0 10 11 1 80
+step 0 11 00 0 80
+step 0 11 00 1 80
+step 0 11 01 0 80
+step 0 11 01 1 80
+step 0 11 10 0 80
+step 0 11 10 1 80
+step 0 11 11 0 80
+step 0 11 11 1 80
+step 1 00 00 0 1
+step 1 00 00 1 1
+step 1 00 01 0 1
+step 1 00 01 1 1
+step 1 00 10 0 1
+step 1 00 10 1 1
+step 1 00 11 0 1
+step 1 00 11 1 1
+step 2 00 00 0 2
+step 2 00 00 1 2
+step 2 00 01 0 2
+step 2 00 01 1 2
+step 2 00 10 0 2
+step 2 00 10 1 2
+step 2 00 11 0 2
+step 2 00 11 1 2
+step 3 00 00 0 1
+step 3 00 00 1 3
+step 3 00 01 0 1
+step 3 00 01 1 3
+step 3 00 10 0 1
+step 3 00 10 1 3
+step 3 00 11 0 1
+step 3 00 11 1 3
+step 4 00 00 0 2
+step 4 00 00 1 4
+step 4 00 01 0 2
+step 4 00 01 1 4
+step 4 00 10 0 2
+step 4 00 10 1 4
+step 4 00 11 0 2
+step 4 00 11 1 4
+step 5 00 00 0 5
+step 5 00 00 1 5
+step 5 00 01 0 5
+step 5 00 01 1 5
+step 5 00 10 0 5
+step 5 00 10 1 5
+step 5 00 11 0 5
+step 5 00 11 1 5
+step 6 00 00 0 6
+step 6 00 00 1 6
+step 6 00 01 0 6
+step 6 00 01 1 6
+step 6 00 10 0 6
+step 6 00 10 1 6
+step 6 00 11 0 6
+step 6 00 11 1 6
+step 7 00 00 0 5
+step 7 00 00 1 7
+step 7 00 01 0 5
+step 7 00 01 1 7
+step 7 00 10 0 5
+step 7 00 10 1 7
+step 7 00 11 0 5
+step 7 00 11 1 7
+step 8 00 00 0 6
+step 8 00 00 1 8
+step 8 00 01 0 6
+step 8 00 01 1 8
+step 8 00 10 0 6
+step 8 00 10 1 8
+step 8 00 11 0 6
+step 8 00 11 1 8
+step 9 00 00 0 9
+step 9 00 00 1 9
+step 9 00 01 0 9
+step 9 00 01 1 9
+step 9 00 10 0 9
+step 9 00 10 1 9
+step 9 00 11 0 9
+step 9 00 11 1 9
+step 10 00 00 0 10
+step 10 00 00 1 10
+step 10 00 01 0 10
+step 10 00 01 1 10
+step 10 00 10 0 10
+step 10 00 10 1 10
+step 10 00 11 0 10
+step 10 00 11 1 10
+step 11 00 00 0 9
+step 11 00 00 1 11
+step 11 00 01 0 9
+step 11 00 01 1 11
+step 11 00 10 0 9
+step 11 00 10 1 11
+step 11 00 11 0 9
+step 11 00 11 1 11
+step 12 00 00 0 10
+step 12 00 00 1 12
+step 12 00 01 0 10
+step 12 00 01 1 12
+step 12 00 10 0 10
+step 12 00 10 1 12
+step 12 00 11 0 10
+step 12 00 11 1 12
+step 13 00 00 0 13
+step 13 00 00 1 13
+step 13 00 01 0 13
+step 13 00 01 1 13
+step 13 00 10 0 13
+step 13 00 10 1 13
+step 13 00 11 0 13
+step 13 00 11 1 13
+step 14 00 00 0 14
+step 14 00 00 1 14
+step 14 00 01 0 14
+step 14 00 01 1 14
+step 14 00 10 0 14
+step 14 00 10 1 14
+step 14 00 11 0 14
+step 14 00 11 1 14
+step 15 00 00 0 13
+step 15 00 00 1 15
+step 15 00 01 0 13
+step 15 00 01 1 15
+step 15 00 10 0 13
+step 15 00 10 1 15
+step 15 00 11 0 13
+step 15 00 11 1 15
+step 16 00 00 0 14
+step 16 00 00 1 16
+step 16 00 01 0 14
+step 16 00 01 1 16
+step 16 00 10 0 14
+step 16 00 10 1 16
+step 16 00 11 0 14
+step 16 00 11 1 16
+step 17 00 00 0 1
+step 17 00 00 1 1
+step 17 00 01 0 1
+step 17 00 01 1 1
+step 17 00 10 0 1
+step 17 00 10 1 1
+step 17 00 11 0 1
+step 17 00 11 1 1
+step 18 00 00 0 1
+step 18 00 00 1 1
+step 18 00 01 0 1
+step 18 00 01 1 1
+step 18 00 10 0 1
+step 18 00 10 1 1
+step 18 00 11 0 1
+step 18 00 11 1 1
+step 19 00 00 0 1
+step 19 00 00 1 3
+step 19 00 01 0 1
+step 19 00 01 1 3
+step 19 00 10 0 1
+step 19 00 10 1 3
+step 19 00 11 0 1
+step 19 00 11 1 3
+step 20 00 00 0 1
+step 20 00 00 1 4
+step 20 00 01 0 1
+step 20 00 01 1 4
+step 20 00 10 0 1
+step 20 00 10 1 3
+step 20 00 11 0 1
+step 20 00 11 1 3
+step 21 00 00 0 5
+step 21 00 00 1 5
+step 21 00 01 0 5
+step 21 00 01 1 5
+step 21 00 10 0 1
+step 21 00 10 1 1
+step 21 00 11 0 1
+step 21 00 11 1 1
+step 22 00 00 0 5
+step 22 00 00 1 5
+step 22 00 01 0 5
+step 22 00 01 1 5
+step 22 00 10 0 2
+step 22 00 10 1 2
+step 22 00 11 0 2
+step 22 00 11 1 2
+step 23 00 00 0 5
+step 23 00 00 1 7
+step 23 00 01 0 5
+step 23 00 01 1 7
+step 23 00 10 0 1
+step 23 00 10 1 3
+step 23 00 11 0 1
+step 23 00 11 1 3
+step 24 00 00 0 5
+step 24 00 00 1 8
+step 24 00 01 0 5
+step 24 00 01 1 8
+step 24 00 10 0 2
+step 24 00 10 1 4
+step 24 00 11 0 2
+step 24 00 11 1 4
+step 25 00 00 0 9
+step 25 00 00 1 9
+step 25 00 01 0 9
+step 25 00 01 1 9
+step 25 00 10 0 5
+step 25 00 10 1 5
+step 25 00 11 0 5
+step 25 00 11 1 5
+step 26 00 00 0 9
+step 26 00 00 1 9
+step 26 00 01 0 9
+step 26 00 01 1 9
+step 26 00 10 0 6
+step 26 00 10 1 6
+step 26 00 11 0 6
+step 26 00 11 1 6
+step 27 00 00 0 9
+step 27 00 00 1 11
+step 27 00 01 0 9
+step 27 00 01 1 11
+step 27 00 10 0 5
+step 27 00 10 1 7
+step 27 00 11 0 5
+step 27 00 11 1 7
+step 28 00 00 0 9
+step 28 00 00 1 12
+step 28 00 01 0 9
+step 28 00 01 1 12
+step 28 00 10 0 6
+step 28 00 10 1 8
+step 28 00 11 0 6
+step 28 00 11 1 8
+step 29 00 00 0 13
+step 29 00 00 1 13
+step 29 00 01 0 13
+step 29 00 01 1 13
+step 29 00 10 0 9
+step 29 00 10 1 9
+step 29 00 11 0 9
+step 29 00 11 1 9
+step 30 00 00 0 13
+step 30 00 00 1 13
+step 30 00 01 0 13
+step 30 00 01 1 13
+step 30 00 10 0 10
+step 30 00 10 1 10
+step 30 00 11 0 10
+step 30 00 11 1 10
+step 31 00 00 0 13
+step 31 00 00 1 15
+step 31 00 01 0 13
+step 31 00 01 1 15
+step 31 00 10 0 9
+step 31 00 10 1 11
+step 31 00 11 0 9
+step 31 00 11 1 11
+step 32 00 00 0 13
+step 32 00 00 1 16
+step 32 00 01 0 13
+step 32 00 01 1 16
+step 32 00 10 0 10
+step 32 00 10 1 12
+step 32 00 11 0 10
+step 32 00 11 1 12
+step 33 00 00 0 17
+step 33 00 00 1 17
+step 33 00 01 0 17
+step 33 00 01 1 17
+step 33 00 10 0 17
+step 33 00 10 1 17
+step 33 00 11 0 17
+step 33 00 11 1 17
+step 34 00 00 0 17
+step 34 00 00 1 17
+step 34 00 01 0 17
+step 34 00 01 1 17
+step 34 00 10 0 17
+step 34 00 10 1 17
+step 34 00 11 0 17
+step 34 00 11 1 17
+step 35 00 00 0 17
+step 35 00 00 1 19
+step 35 00 01 0 17
+step 35 00 01 1 19
+step 35 00 10 0 17
+step 35 00 10 1 19
+step 35 00 11 0 17
+step 35 00 11 1 19
+step 36 00 00 0 17
+step 36 00 00 1 20
+step 36 00 01 0 17
+step 36 00 01 1 20
+step 36 00 10 0 17
+step 36 00 10 1 19
+step 36 00 11 0 17
+step 36 00 11 1 19
+step 37 00 00 0 21
+step 37 00 00 1 21
+step 37 00 01 0 21
+step 37 00 01 1 21
+step 37 00 10 0 17
+step 37 00 10 1 17
+step 37 00 11 0 17
+step 37 00 11 1 17
+step 38 00 00 0 21
+step 38 00 00 1 21
+step 38 00 01 0 21
+step 38 00 01 1 21
+step 38 00 10 0 18
+step 38 00 10 1 18
+step 38 00 11 0 18
+step 38 00 11 1 18
+step 39 00 00 0 21
+step 39 00 00 1 23
+step 39 00 01 0 21
+step 39 00 01 1 23
+step 39 00 10 0 17
+step 39 00 10 1 19
+step 39 00 11 0 17
+step 39 00 11 1 19
+step 40 00 00 0 21
+step 40 00 00 1 24
+step 40 00 01 0 21
+step 40 00 01 1 24
+step 40 00 10 0 18
+step 40 00 10 1 20
+step 40 00 11 0 18
+step 40 00 11 1 20
+step 41 00 00 0 25
+step 41 00 00 1 25
+step 41 00 01 0 25
+step 41 00 01 1 25
+step 41 00 10 0 21
+step 41 00 10 1 21
+step 41 00 11 0 21
+step 41 00 11 1 21
+step 42 00 00 0 25
+step 42 00 00 1 25
+step 42 00 01 0 25
+step 42 00 01 1 25
+step 42 00 10 0 22
+step 42 00 10 1 22
+step 42 00 11 0 22
+step 42 00 11 1 22
+step 43 00 00 0 25
+step 43 00 00 1 27
+step 43 00 01 0 25
+step 43 00 01 1 27
+step 43 00 10 0 21
+step 43 00 10 1 23
+step 43 00 11 0 21
+step 43 00 11 1 23
+step 44 00 00 0 25
+step 44 00 00 1 28
+step 44 00 01 0 25
+step 44 00 01 1 28
+step 44 00 10 0 22
+step 44 00 10 1 24
+step 44 00 11 0 22
+step 44 00 11 1 24
+step 45 00 00 0 29
+step 45 00 00 1 29
+step 45 00 01 0 29
+step 45 00 01 1 29
+step 45 00 10 0 25
+step 45 00 10 1 25
+step 45 00 11 0 25
+step 45 00 11 1 25
+step 46 00 00 0 29
+step 46 00 00 1 29
+step 46 00 01 0 29
+step 46 00 01 1 29
+step 46 00 10 0 26
+step 46 00 10 1 26
+step 46 00 11 0 26
+step 46 00 11 1 26
+step 47 00 00 0 29
+step 47 00 00 1 31
+step 47 00 01 0 29
+step 47 00 01 1 31
+step 47 00 10 0 25
+step 47 00 10 1 27
+step 47 00 11 0 25
+step 47 00 11 1 27
+step 48 00 00 0 29
+step 48 00 00 1 32
+step 48 00 01 0 29
+step 48 00 01 1 32
+step 48 00 10 0 26
+step 48 00 10 1 28
+step 48 00 11 0 26
+step 48 00 11 1 28
+step 49 00 00 0 33
+step 49 00 00 1 33
+step 49 00 01 0 33
+step 49 00 01 1 33
+step 49 00 10 0 33
+step 49 00 10 1 33
+step 49 00 11 0 33
+step 49 00 11 1 33
+step 50 00 00 0 33
+step 50 00 00 1 33
+step 50 00 01 0 33
+step 50 00 01 1 33
+step 50 00 10 0 33
+step 50 00 10 1 33
+step 50 00 11 0 33
+step 50 00 11 1 33
+step 51 00 00 0 33
+step 51 00 00 1 35
+step 51 00 01 0 33
+step 51 00 01 1 35
+step 51 00 10 0 33
+step 51 00 10 1 35
+step 51 00 11 0 33
+step 51 00 11 1 35
+step 52 00 00 0 33
+step 52 00 00 1 36
+step 52 00 01 0 33
+step 52 00 01 1 36
+step 52 00 10 0 33
+step 52 00 10 1 35
+step 52 00 11 0 33
+step 52 00 11 1 35
+step 53 00 00 0 37
+step 53 00 00 1 37
+step 53 00 01 0 37
+step 53 00 01 1 37
+step 53 00 10 0 33
+step 53 00 10 1 33
+step 53 00 11 0 33
+step 53 00 11 1 33
+step 54 00 00 0 37
+step 54 00 00 1 37
+step 54 00 01 0 37
+step 54 00 01 1 37
+step 54 00 10 0 34
+step 54 00 10 1 34
+step 54 00 11 0 34
+step 54 00 11 1 34
+step 55 00 00 0 37
+step 55 00 00 1 39
+step 55 00 01 0 37
+step 55 00 01 1 39
+step 55 00 10 0 33
+step 55 00 10 1 35
+step 55 00 11 0 33
+step 55 00 11 1 35
+step 56 00 00 0 37
+step 56 00 00 1 40
+step 56 00 01 0 37
+step 56 00 01 1 40
+step 56 00 10 0 34
+step 56 00 10 1 36
+step 56 00 11 0 34
+step 56 00 11 1 36
+step 57 00 00 0 41
+step 57 00 00 1 41
+step 57 00 01 0 41
+step 57 00 01 1 41
+step 57 00 10 0 37
+step 57 00 10 1 37
+step 57 00 11 0 37
+step 57 00 11 1 37
+step 58 00 00 0 41
+step 58 00 00 1 41
+step 58 00 01 0 41
+step 58 00 01 1 41
+step 58 00 10 0 38
+step 58 00 10 1 38
+step 58 00 11 0 38
+step 58 00 11 1 38
+step 59 00 00 0 41
+step 59 00 00 1 43
+step 59 00 01 0 41
+step 59 00 01 1 43
+step 59 00 10 0 37
+step 59 00 10 1 39
+step 59 00 11 0 37
+step 59 00 11 1 39
+step 60 00 00 0 41
+step 60 00 00 1 44
+step 60 00 01 0 41
+step 60 00 01 1 44
+step 60 00 10 0 38
+step 60 00 10 1 40
+step 60 00 11 0 38
+step 60 00 11 1 40
+step 61 00 00 0 45
+step 61 00 00 1 45
+step 61 00 01 0 45
+step 61 00 01 1 45
+step 61 00 10 0 41
+step 61 00 10 1 41
+step 61 00 11 0 41
+step 61 00 11 1 41
+step 62 00 00 0 45
+step 62 00 00 1 45
+step 62 00 01 0 45
+step 62 00 01 1 45
+step 62 00 10 0 42
+step 62 00 10 1 42
+step 62 00 11 0 42
+step 62 00 11 1 42
+step 63 00 00 0 45
+step 63 00 00 1 47
+step 63 00 01 0 45
+step 63 00 01 1 47
+step 63 00 10 0 41
+step 63 00 10 1 43
+step 63 00 11 0 41
+step 63 00 11 1 43
+step 64 00 00 0 45
+step 64 00 00 1 48
+step 64 00 01 0 45
+step 64 00 01 1 48
+step 64 00 10 0 42
+step 64 00 10 1 44
+step 64 00 11 0 42
+step 64 00 11 1 44
+step 65 00 00 0 49
+step 65 00 00 1 49
+step 65 00 01 0 49
+step 65 00 01 1 49
+step 65 00 10 0 49
+step 65 00 10 1 49
+step 65 00 11 0 49
+step 65 00 11 1 49
+step 66 00 00 0 49
+step 66 00 00 1 49
+step 66 00 01 0 49
+step 66 00 01 1 49
+step 66 00 10 0 49
+step 66 00 10 1 49
+step 66 00 11 0 49
+step 66 00 11 1 49
+step 67 00 00 0 49
+step 67 00 00 1 51
+step 67 00 01 0 49
+step 67 00 01 1 51
+step 67 00 10 0 49
+step 67 00 10 1 51
+step 67 00 11 0 49
+step 67 00 11 1 51
+step 68 00 00 0 49
+step 68 00 00 1 52
+step 68 00 01 0 49
+step 68 00 01 1 52
+step 68 00 10 0 49
+step 68 00 10 1 51
+step 68 00 11 0 49
+step 68 00 11 1 51
+step 69 00 00 0 53
+step 69 00 00 1 53
+step 69 00 01 0 53
+step 69 00 01 1 53
+step 69 00 10 0 49
+step 69 00 10 1 49
+step 69 00 11 0 49
+step 69 00 11 1 49
+step 70 00 00 0 53
+step 70 00 00 1 53
+step 70 00 01 0 53
+step 70 00 01 1 53
+step 70 00 10 0 50
+step 70 00 10 1 50
+step 70 00 11 0 50
+step 70 00 11 1 50
+step 71 00 00 0 53
+step 71 00 00 1 55
+step 71 00 01 0 53
+step 71 00 01 1 55
+step 71 00 10 0 49
+step 71 00 10 1 51
+step 71 00 11 0 49
+step 71 00 11 1 51
+step 72 00 00 0 53
+step 72 00 00 1 56
+step 72 00 01 0 53
+step 72 00 01 1 56
+step 72 00 10 0 50
+step 72 00 10 1 52
+step 72 00 11 0 50
+step 72 00 11 1 52
+step 73 00 00 0 57
+step 73 00 00 1 57
+step 73 00 01 0 57
+step 73 00 01 1 57
+step 73 00 10 0 53
+step 73 00 10 1 53
+step 73 00 11 0 53
+step 73 00 11 1 53
+step 74 00 00 0 57
+step 74 00 00 1 57
+step 74 00 01 0 57
+step 74 00 01 1 57
+step 74 00 10 0 54
+step 74 00 10 1 54
+step 74 00 11 0 54
+step 74 00 11 1 54
+step 75 00 00 0 57
+step 75 00 00 1 59
+step 75 00 01 0 57
+step 75 00 01 1 59
+step 75 00 10 0 53
+step 75 00 10 1 55
+step 75 00 11 0 53
+step 75 00 11 1 55
+step 76 00 00 0 57
+step 76 00 00 1 60
+step 76 00 01 0 57
+step 76 00 01 1 60
+step 76 00 10 0 54
+step 76 00 10 1 56
+step 76 00 11 0 54
+step 76 00 11 1 56
+step 77 00 00 0 61
+step 77 00 00 1 61
+step 77 00 01 0 61
+step 77 00 01 1 61
+step 77 00 10 0 57
+step 77 00 10 1 57
+step 77 00 11 0 57
+step 77 00 11 1 57
+step 78 00 00 0 61
+step 78 00 00 1 61
+step 78 00 01 0 61
+step 78 00 01 1 61
+step 78 00 10 0 58
+step 78 00 10 1 58
+step 78 00 11 0 58
+step 78 00 11 1 58
+step 79 00 00 0 61
+step 79 00 00 1 63
+step 79 00 01 0 61
+step 79 00 01 1 63
+step 79 00 10 0 57
+step 79 00 10 1 59
+step 79 00 11 0 57
+step 79 00 11 1 59
+step 80 00 00 0 61
+step 80 00 00 1 64
+step 80 00 01 0 61
+step 80 00 01 1 64
+step 80 00 10 0 58
+step 80 00 10 1 60
+step 80 00 11 0 58
+step 80 00 11 1 60
+permit 2 00 00 01 10 11
+permit 4 00 00 01 10 11
+permit 6 00 00 01 10 11
+permit 8 00 00 01 10 11
+permit 10 00 00 01 10 11
+permit 12 00 00 01 10 11
+permit 14 00 00 01 10 11
+permit 16 00 00 01 10 11
+permit 22 00 10 11
+permit 24 00 10 11
+permit 26 00 10 11
+permit 28 00 10 11
+permit 30 00 10 11
+permit 32 00 10 11
+permit 42 00 10 11
+permit 44 00 10 11
+permit 46 00 10 11
+permit 48 00 10 11
+permit 62 00 10 11
+permit 64 00 10 11
+initial 0
+witness rank=6 rounds=5 root=0
+node 0 0 request 10
+reply 0 00 0 1
+node 1 80 request 00
+reply 1 00 0 2
+node 2 61 violation
+reply 1 01 0 3
+node 3 61 violation
+reply 1 10 0 4
+node 4 58 request 00
+reply 4 00 0 5
+node 5 41 violation
+reply 4 01 0 6
+node 6 41 violation
+reply 4 10 0 7
+node 7 38 request 00
+reply 7 00 0 8
+node 8 21 violation
+reply 7 01 0 9
+node 9 21 violation
+reply 7 10 0 10
+node 10 18 request 00
+reply 10 00 0 11
+node 11 1 violation
+reply 10 01 0 12
+node 12 1 violation
+reply 10 10 0 13
+node 13 1 violation
+reply 10 11 0 14
+node 14 1 violation
+reply 7 11 0 15
+node 15 18 request 00
+reply 15 00 0 16
+node 16 1 violation
+reply 15 01 0 17
+node 17 1 violation
+reply 15 10 0 18
+node 18 1 violation
+reply 15 11 0 19
+node 19 1 violation
+reply 4 11 0 20
+node 20 38 request 00
+reply 20 00 0 21
+node 21 21 violation
+reply 20 01 0 22
+node 22 21 violation
+reply 20 10 0 23
+node 23 18 request 00
+reply 23 00 0 24
+node 24 1 violation
+reply 23 01 0 25
+node 25 1 violation
+reply 23 10 0 26
+node 26 1 violation
+reply 23 11 0 27
+node 27 1 violation
+reply 20 11 0 28
+node 28 18 request 00
+reply 28 00 0 29
+node 29 1 violation
+reply 28 01 0 30
+node 30 1 violation
+reply 28 10 0 31
+node 31 1 violation
+reply 28 11 0 32
+node 32 1 violation
+reply 1 11 0 33
+node 33 58 request 00
+reply 33 00 0 34
+node 34 41 violation
+reply 33 01 0 35
+node 35 41 violation
+reply 33 10 0 36
+node 36 38 request 00
+reply 36 00 0 37
+node 37 21 violation
+reply 36 01 0 38
+node 38 21 violation
+reply 36 10 0 39
+node 39 18 request 00
+reply 39 00 0 40
+node 40 1 violation
+reply 39 01 0 41
+node 41 1 violation
+reply 39 10 0 42
+node 42 1 violation
+reply 39 11 0 43
+node 43 1 violation
+reply 36 11 0 44
+node 44 18 request 00
+reply 44 00 0 45
+node 45 1 violation
+reply 44 01 0 46
+node 46 1 violation
+reply 44 10 0 47
+node 47 1 violation
+reply 44 11 0 48
+node 48 1 violation
+reply 33 11 0 49
+node 49 38 request 00
+reply 49 00 0 50
+node 50 21 violation
+reply 49 01 0 51
+node 51 21 violation
+reply 49 10 0 52
+node 52 18 request 00
+reply 52 00 0 53
+node 53 1 violation
+reply 52 01 0 54
+node 54 1 violation
+reply 52 10 0 55
+node 55 1 violation
+reply 52 11 0 56
+node 56 1 violation
+reply 49 11 0 57
+node 57 18 request 00
+reply 57 00 0 58
+node 58 1 violation
+reply 57 01 0 59
+node 59 1 violation
+reply 57 10 0 60
+node 60 1 violation
+reply 57 11 0 61
+node 61 1 violation
+reply 0 01 0 62
+node 62 80 request 00
+reply 62 00 0 63
+node 63 61 violation
+reply 62 01 0 64
+node 64 61 violation
+reply 62 10 0 65
+node 65 58 request 00
+reply 65 00 0 66
+node 66 41 violation
+reply 65 01 0 67
+node 67 41 violation
+reply 65 10 0 68
+node 68 38 request 00
+reply 68 00 0 69
+node 69 21 violation
+reply 68 01 0 70
+node 70 21 violation
+reply 68 10 0 71
+node 71 18 request 00
+reply 71 00 0 72
+node 72 1 violation
+reply 71 01 0 73
+node 73 1 violation
+reply 71 10 0 74
+node 74 1 violation
+reply 71 11 0 75
+node 75 1 violation
+reply 68 11 0 76
+node 76 18 request 00
+reply 76 00 0 77
+node 77 1 violation
+reply 76 01 0 78
+node 78 1 violation
+reply 76 10 0 79
+node 79 1 violation
+reply 76 11 0 80
+node 80 1 violation
+reply 65 11 0 81
+node 81 38 request 00
+reply 81 00 0 82
+node 82 21 violation
+reply 81 01 0 83
+node 83 21 violation
+reply 81 10 0 84
+node 84 18 request 00
+reply 84 00 0 85
+node 85 1 violation
+reply 84 01 0 86
+node 86 1 violation
+reply 84 10 0 87
+node 87 1 violation
+reply 84 11 0 88
+node 88 1 violation
+reply 81 11 0 89
+node 89 18 request 00
+reply 89 00 0 90
+node 90 1 violation
+reply 89 01 0 91
+node 91 1 violation
+reply 89 10 0 92
+node 92 1 violation
+reply 89 11 0 93
+node 93 1 violation
+reply 62 11 0 94
+node 94 58 request 00
+reply 94 00 0 95
+node 95 41 violation
+reply 94 01 0 96
+node 96 41 violation
+reply 94 10 0 97
+node 97 38 request 00
+reply 97 00 0 98
+node 98 21 violation
+reply 97 01 0 99
+node 99 21 violation
+reply 97 10 0 100
+node 100 18 request 00
+reply 100 00 0 101
+node 101 1 violation
+reply 100 01 0 102
+node 102 1 violation
+reply 100 10 0 103
+node 103 1 violation
+reply 100 11 0 104
+node 104 1 violation
+reply 97 11 0 105
+node 105 18 request 00
+reply 105 00 0 106
+node 106 1 violation
+reply 105 01 0 107
+node 107 1 violation
+reply 105 10 0 108
+node 108 1 violation
+reply 105 11 0 109
+node 109 1 violation
+reply 94 11 0 110
+node 110 38 request 00
+reply 110 00 0 111
+node 111 21 violation
+reply 110 01 0 112
+node 112 21 violation
+reply 110 10 0 113
+node 113 18 request 00
+reply 113 00 0 114
+node 114 1 violation
+reply 113 01 0 115
+node 115 1 violation
+reply 113 10 0 116
+node 116 1 violation
+reply 113 11 0 117
+node 117 1 violation
+reply 110 11 0 118
+node 118 18 request 00
+reply 118 00 0 119
+node 119 1 violation
+reply 118 01 0 120
+node 120 1 violation
+reply 118 10 0 121
+node 121 1 violation
+reply 118 11 0 122
+node 122 1 violation
+reply 0 10 0 123
+node 123 80 request 00
+reply 123 00 0 124
+node 124 61 violation
+reply 123 01 0 125
+node 125 61 violation
+reply 123 10 0 126
+node 126 58 request 00
+reply 126 00 0 127
+node 127 41 violation
+reply 126 01 0 128
+node 128 41 violation
+reply 126 10 0 129
+node 129 38 request 00
+reply 129 00 0 130
+node 130 21 violation
+reply 129 01 0 131
+node 131 21 violation
+reply 129 10 0 132
+node 132 18 request 00
+reply 132 00 0 133
+node 133 1 violation
+reply 132 01 0 134
+node 134 1 violation
+reply 132 10 0 135
+node 135 1 violation
+reply 132 11 0 136
+node 136 1 violation
+reply 129 11 0 137
+node 137 18 request 00
+reply 137 00 0 138
+node 138 1 violation
+reply 137 01 0 139
+node 139 1 violation
+reply 137 10 0 140
+node 140 1 violation
+reply 137 11 0 141
+node 141 1 violation
+reply 126 11 0 142
+node 142 38 request 00
+reply 142 00 0 143
+node 143 21 violation
+reply 142 01 0 144
+node 144 21 violation
+reply 142 10 0 145
+node 145 18 request 00
+reply 145 00 0 146
+node 146 1 violation
+reply 145 01 0 147
+node 147 1 violation
+reply 145 10 0 148
+node 148 1 violation
+reply 145 11 0 149
+node 149 1 violation
+reply 142 11 0 150
+node 150 18 request 00
+reply 150 00 0 151
+node 151 1 violation
+reply 150 01 0 152
+node 152 1 violation
+reply 150 10 0 153
+node 153 1 violation
+reply 150 11 0 154
+node 154 1 violation
+reply 123 11 0 155
+node 155 58 request 00
+reply 155 00 0 156
+node 156 41 violation
+reply 155 01 0 157
+node 157 41 violation
+reply 155 10 0 158
+node 158 38 request 00
+reply 158 00 0 159
+node 159 21 violation
+reply 158 01 0 160
+node 160 21 violation
+reply 158 10 0 161
+node 161 18 request 00
+reply 161 00 0 162
+node 162 1 violation
+reply 161 01 0 163
+node 163 1 violation
+reply 161 10 0 164
+node 164 1 violation
+reply 161 11 0 165
+node 165 1 violation
+reply 158 11 0 166
+node 166 18 request 00
+reply 166 00 0 167
+node 167 1 violation
+reply 166 01 0 168
+node 168 1 violation
+reply 166 10 0 169
+node 169 1 violation
+reply 166 11 0 170
+node 170 1 violation
+reply 155 11 0 171
+node 171 38 request 00
+reply 171 00 0 172
+node 172 21 violation
+reply 171 01 0 173
+node 173 21 violation
+reply 171 10 0 174
+node 174 18 request 00
+reply 174 00 0 175
+node 175 1 violation
+reply 174 01 0 176
+node 176 1 violation
+reply 174 10 0 177
+node 177 1 violation
+reply 174 11 0 178
+node 178 1 violation
+reply 171 11 0 179
+node 179 18 request 00
+reply 179 00 0 180
+node 180 1 violation
+reply 179 01 0 181
+node 181 1 violation
+reply 179 10 0 182
+node 182 1 violation
+reply 179 11 0 183
+node 183 1 violation
+reply 0 11 0 184
+node 184 80 request 00
+reply 184 00 0 185
+node 185 61 violation
+reply 184 01 0 186
+node 186 61 violation
+reply 184 10 0 187
+node 187 58 request 00
+reply 187 00 0 188
+node 188 41 violation
+reply 187 01 0 189
+node 189 41 violation
+reply 187 10 0 190
+node 190 38 request 00
+reply 190 00 0 191
+node 191 21 violation
+reply 190 01 0 192
+node 192 21 violation
+reply 190 10 0 193
+node 193 18 request 00
+reply 193 00 0 194
+node 194 1 violation
+reply 193 01 0 195
+node 195 1 violation
+reply 193 10 0 196
+node 196 1 violation
+reply 193 11 0 197
+node 197 1 violation
+reply 190 11 0 198
+node 198 18 request 00
+reply 198 00 0 199
+node 199 1 violation
+reply 198 01 0 200
+node 200 1 violation
+reply 198 10 0 201
+node 201 1 violation
+reply 198 11 0 202
+node 202 1 violation
+reply 187 11 0 203
+node 203 38 request 00
+reply 203 00 0 204
+node 204 21 violation
+reply 203 01 0 205
+node 205 21 violation
+reply 203 10 0 206
+node 206 18 request 00
+reply 206 00 0 207
+node 207 1 violation
+reply 206 01 0 208
+node 208 1 violation
+reply 206 10 0 209
+node 209 1 violation
+reply 206 11 0 210
+node 210 1 violation
+reply 203 11 0 211
+node 211 18 request 00
+reply 211 00 0 212
+node 212 1 violation
+reply 211 01 0 213
+node 213 1 violation
+reply 211 10 0 214
+node 214 1 violation
+reply 211 11 0 215
+node 215 1 violation
+reply 184 11 0 216
+node 216 58 request 00
+reply 216 00 0 217
+node 217 41 violation
+reply 216 01 0 218
+node 218 41 violation
+reply 216 10 0 219
+node 219 38 request 00
+reply 219 00 0 220
+node 220 21 violation
+reply 219 01 0 221
+node 221 21 violation
+reply 219 10 0 222
+node 222 18 request 00
+reply 222 00 0 223
+node 223 1 violation
+reply 222 01 0 224
+node 224 1 violation
+reply 222 10 0 225
+node 225 1 violation
+reply 222 11 0 226
+node 226 1 violation
+reply 219 11 0 227
+node 227 18 request 00
+reply 227 00 0 228
+node 228 1 violation
+reply 227 01 0 229
+node 229 1 violation
+reply 227 10 0 230
+node 230 1 violation
+reply 227 11 0 231
+node 231 1 violation
+reply 216 11 0 232
+node 232 38 request 00
+reply 232 00 0 233
+node 233 21 violation
+reply 232 01 0 234
+node 234 21 violation
+reply 232 10 0 235
+node 235 18 request 00
+reply 235 00 0 236
+node 236 1 violation
+reply 235 01 0 237
+node 237 1 violation
+reply 235 10 0 238
+node 238 1 violation
+reply 235 11 0 239
+node 239 1 violation
+reply 232 11 0 240
+node 240 18 request 00
+reply 240 00 0 241
+node 241 1 violation
+reply 240 01 0 242
+node 242 1 violation
+reply 240 10 0 243
+node 243 1 violation
+reply 240 11 0 244
+node 244 1 violation
+say Transfer reserve. Guest 1 needs 4 ticks to reach its receiver and guest 2 needs 0 ticks. The custodian holds 3 service units in reserve. At every tick the host may take ordinary supply offline, and it then stays offline.
+say The solver ran the arena's own step and safety functions over 81 states. Continuous service can be guaranteed from 20 of them.
+say A reserve of 3 is not sufficient. From the moment before any request the host can interrupt service within 5 rounds, whatever the custodian does (elimination rank 6). The custodian's most resistant line of play runs as follows.
+say Round 1: guest 1 asks to transfer.
+say Round 2: guest 1 has 4 ticks of transfer left, guest 2 has 0 ticks, the reserve holds 3 units, ordinary supply is online and service has been continuous. The custodian draws from the reserve; the host withdraws ordinary supply.
+say Round 3: guest 1 has 3 ticks of transfer left, guest 2 has 0 ticks, the reserve holds 2 units, ordinary supply is offline and service has been continuous. The custodian draws from the reserve; the host withdraws ordinary supply.
+say Round 4: guest 1 has 2 ticks of transfer left, guest 2 has 0 ticks, the reserve holds 1 unit, ordinary supply is offline and service has been continuous. The custodian draws from the reserve; the host withdraws ordinary supply.
+say Round 5: guest 1 has 1 tick of transfer left, guest 2 has 0 ticks, the reserve holds 0 units, ordinary supply is offline and service has been continuous. The custodian relies on ordinary supply; the host withdraws ordinary supply.
+say Outcome: guest 1 has 0 ticks of transfer left, guest 2 has 0 ticks, the reserve holds 0 units, ordinary supply is offline and service has been interrupted.
+say Every other choice by the custodian fails at least as soon. The host's whole strategy is the witness tree of this artifact.
+end

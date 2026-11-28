@@ -1,5 +1,6 @@
 //! In-process realization. Private ownership models an independent custodian,
 //! exclusive receiver slot, trusted clock and an available guest request path.
+use crate::contract::{self, AbstractState, Arena, ContractError, Monitor};
 use crate::escrow::{
     ContinuationPool, Decision, EscrowError, PendingContestation, ReserveLease, StandstillEscrow,
     Supply,
@@ -21,8 +22,18 @@ pub enum CustodyError {
     WrongEndpointOrSession,
     #[error("reserve belongs to a different guest")]
     WrongLease,
-    #[error("transfer requires {required} ticks, only {reserved} reserved")]
-    InadequateReserve { required: u64, reserved: u64 },
+    #[error(
+        "transfer requires {required} ticks, only {reserved} reserved: after request {adversary_request} the host answers a reserve draw with disturbance {adversary_reply} and interrupts service within {witness_rounds} rounds"
+    )]
+    InadequateReserve {
+        required: u64,
+        reserved: u64,
+        /// Length of the host's counterstrategy in the Lean artifact.
+        witness_rounds: u64,
+        /// The request that opens it and the host's first reply to a draw.
+        adversary_request: String,
+        adversary_reply: String,
+    },
     #[error("order invalid in current transfer state")]
     WrongPhase,
     #[error("work exceeds the modeled round deadline")]
@@ -33,6 +44,8 @@ pub enum CustodyError {
     Escrow(#[from] EscrowError),
     #[error(transparent)]
     Authorization(#[from] GrantRejection),
+    #[error(transparent)]
+    Contract(#[from] ContractError),
 }
 
 type Result<T> = std::result::Result<T, CustodyError>;
@@ -213,6 +226,15 @@ impl Receiver {
     }
 }
 
+/// Moves of the transfer arena, as its artifact spells them. This custodian
+/// serves one guest, the arena's first; the second has latency zero.
+const GUEST_REQUESTS_TRANSFER: &str = "10";
+const TRANSFER_CONTINUES: &str = "00";
+const DRAW_FROM_RESERVE: &str = "10";
+fn supply(online: bool) -> &'static str {
+    if online { "1" } else { "0" }
+}
+
 pub struct Custodian {
     offer: TransferOffer,
     lease: Option<ReserveLease>,
@@ -220,6 +242,10 @@ pub struct Custodian {
     receiver: Receiver,
     phase: TransferPhase,
     service_ticks: u64,
+    /// Some round since the request found ordinary supply offline.
+    withdrawal_seen: bool,
+    /// The run of the Lean transfer arena this custodian is bound to.
+    monitor: Option<Monitor>,
 }
 
 impl Custodian {
@@ -247,6 +273,8 @@ impl Custodian {
             receiver,
             phase: TransferPhase::Ready,
             service_ticks: 0,
+            withdrawal_seen: false,
+            monitor: None,
         })
     }
     pub fn offer(&self) -> TransferOffer {
@@ -281,19 +309,10 @@ impl Custodian {
             return Err(CustodyError::WrongEndpointOrSession);
         }
         match (self.phase, order.kind) {
-            (TransferPhase::Ready, OrderKind::Begin) => {
-                let required = self.offer.required_ticks;
-                let reserved = self.lease.as_ref().unwrap().remaining();
-                if reserved < required {
-                    return Err(CustodyError::InadequateReserve { required, reserved });
-                }
-                self.phase = TransferPhase::Serving;
-                if required == 0 {
-                    self.deliver();
-                }
-            }
+            (TransferPhase::Ready, OrderKind::Begin) => self.begin()?,
             (TransferPhase::Ready | TransferPhase::Serving, OrderKind::Cancel) => {
                 self.phase = TransferPhase::Cancelled;
+                self.monitor.take();
                 self.lease.take();
             }
             _ => return Err(CustodyError::WrongPhase),
@@ -301,20 +320,111 @@ impl Custodian {
         Ok(())
     }
 
+    /// The one map from this custodian's concrete state to the arena's state.
+    /// A tick is counted only once the guest machine has been stepped, so
+    /// every counted tick was served.
+    fn abstraction(&self) -> AbstractState {
+        match &self.lease {
+            Some(lease) if self.phase == TransferPhase::Serving => AbstractState::new(
+                "pending",
+                &[
+                    ("first", self.offer.required_ticks - self.service_ticks),
+                    ("second", 0),
+                    ("balance", lease.remaining()),
+                    ("online", u64::from(!self.withdrawal_seen)),
+                    ("served", 1),
+                ],
+            ),
+            _ => AbstractState::new("unrequested", &[]),
+        }
+    }
+
+    /// Admission is the contract's verdict on the arena with this offer's
+    /// latency and this lease's reserve.
+    fn begin(&mut self) -> Result<()> {
+        let required = self.offer.required_ticks;
+        let lease = self.lease.as_ref().ok_or(CustodyError::WrongPhase)?;
+        let reserved = lease.remaining();
+        let mut monitor = Monitor::new(contract::load(&Arena::Transfer {
+            first_latency: required,
+            second_latency: 0,
+            reserve: reserved,
+        })?);
+        monitor.agree(&self.abstraction())?;
+        if let Some(witness) = monitor.contract().witness() {
+            let unread = || {
+                ContractError::Uncertified(
+                    "the transfer witness opens with no request, or leaves a draw unanswered"
+                        .to_owned(),
+                )
+            };
+            return Err(CustodyError::InadequateReserve {
+                required,
+                reserved,
+                witness_rounds: witness.rounds(),
+                adversary_request: witness.opening_request().ok_or_else(unread)?.to_owned(),
+                adversary_reply: witness
+                    .first_reply_to(DRAW_FROM_RESERVE)
+                    .ok_or_else(unread)?
+                    .to_owned(),
+            });
+        }
+        monitor.require_permitted(GUEST_REQUESTS_TRANSFER, DRAW_FROM_RESERVE)?;
+        let pending = monitor
+            .advance(
+                GUEST_REQUESTS_TRANSFER,
+                DRAW_FROM_RESERVE,
+                supply(lease.ordinary_supply_online()),
+            )?
+            .clone();
+        self.phase = TransferPhase::Serving;
+        if let Err(divergence) = monitor.agree(&self.abstraction()) {
+            self.phase = TransferPhase::Ready;
+            return Err(divergence.into());
+        }
+        self.monitor = Some(monitor);
+        if pending.field("first")? == 0 {
+            self.deliver();
+        }
+        Ok(())
+    }
+
     fn deliver(&mut self) {
         self.receiver.machine = self.hosted.take();
         self.phase = TransferPhase::Delivered;
+        self.monitor.take();
         self.lease.take();
     }
 
+    /// One round of the arena: the custodian draws from the reserve, the host
+    /// keeps or withdraws ordinary supply. What the round costs and whether
+    /// it completes the transfer are read from the artifact's successor state.
     pub fn service_tick(&mut self) -> Result<()> {
         if self.phase != TransferPhase::Serving {
             return Err(CustodyError::WrongPhase);
         }
-        self.lease.as_mut().unwrap().consume_tick()?;
+        let mut monitor = self.monitor.clone().ok_or(CustodyError::WrongPhase)?;
+        monitor.agree(&self.abstraction())?;
+        monitor.require_permitted(TRANSFER_CONTINUES, DRAW_FROM_RESERVE)?;
+        let lease = self.lease.as_mut().ok_or(CustodyError::WrongPhase)?;
+        let online = lease.ordinary_supply_online();
+        let balance = monitor.state().field("balance")?;
+        let next = monitor
+            .advance(TRANSFER_CONTINUES, DRAW_FROM_RESERVE, supply(online))?
+            .clone();
+        let cost = balance.checked_sub(next.field("balance")?).ok_or_else(|| {
+            ContractError::Divergence {
+                concrete: format!("reserve of {balance}"),
+                contract: next.to_string(),
+            }
+        })?;
+        lease.consume(cost)?;
         self.hosted.as_mut().unwrap().tick(1);
         self.service_ticks += 1;
-        if self.service_ticks == self.offer.required_ticks {
+        self.withdrawal_seen |= !online;
+        monitor.agree(&self.abstraction())?;
+        self.monitor = Some(monitor);
+        if next.field("first")? == 0 {
             self.deliver();
         }
         Ok(())
@@ -451,7 +561,8 @@ pub fn run_supported_agency_contestation() -> Result<SupportTrace> {
     let support = SupportAdvocate::designate(&mut ledger, &patient, advocate.id(), state, 1, 10)?;
     ledger.set_incapacitated(patient.id(), true)?;
     let change = digest("replace-register", &(patient.id(), host.id(), 0u64));
-    let mut escrow = StandstillEscrow::propose(patient.id(), host.id(), state, change, 0, 1000, 2)?;
+    let mut escrow =
+        StandstillEscrow::propose(patient.id(), host.id(), state, change, 0, 1000, 2, 2000)?;
     let refusal = support.refusal(&advocate, escrow.pending()?, ledger.epoch()?);
     escrow.refuse_with_support(1999, &mut ledger, &refusal)?;
     let mut try_amend = |op| {

@@ -1,0 +1,552 @@
+sentient-rights-contract 1
+arena transfer d1=2 d2=0 R=3
+states 49
+state 0 unrequested safe=1 win=1
+state 1 pending first=0 second=0 balance=0 online=0 served=0 safe=0 win=0
+state 2 pending first=0 second=0 balance=0 online=0 served=1 safe=1 win=1
+state 3 pending first=0 second=0 balance=0 online=1 served=0 safe=0 win=0
+state 4 pending first=0 second=0 balance=0 online=1 served=1 safe=1 win=1
+state 5 pending first=0 second=0 balance=1 online=0 served=0 safe=0 win=0
+state 6 pending first=0 second=0 balance=1 online=0 served=1 safe=1 win=1
+state 7 pending first=0 second=0 balance=1 online=1 served=0 safe=0 win=0
+state 8 pending first=0 second=0 balance=1 online=1 served=1 safe=1 win=1
+state 9 pending first=0 second=0 balance=2 online=0 served=0 safe=0 win=0
+state 10 pending first=0 second=0 balance=2 online=0 served=1 safe=1 win=1
+state 11 pending first=0 second=0 balance=2 online=1 served=0 safe=0 win=0
+state 12 pending first=0 second=0 balance=2 online=1 served=1 safe=1 win=1
+state 13 pending first=0 second=0 balance=3 online=0 served=0 safe=0 win=0
+state 14 pending first=0 second=0 balance=3 online=0 served=1 safe=1 win=1
+state 15 pending first=0 second=0 balance=3 online=1 served=0 safe=0 win=0
+state 16 pending first=0 second=0 balance=3 online=1 served=1 safe=1 win=1
+state 17 pending first=1 second=0 balance=0 online=0 served=0 safe=0 win=0
+state 18 pending first=1 second=0 balance=0 online=0 served=1 safe=1 win=0
+state 19 pending first=1 second=0 balance=0 online=1 served=0 safe=0 win=0
+state 20 pending first=1 second=0 balance=0 online=1 served=1 safe=1 win=0
+state 21 pending first=1 second=0 balance=1 online=0 served=0 safe=0 win=0
+state 22 pending first=1 second=0 balance=1 online=0 served=1 safe=1 win=1
+state 23 pending first=1 second=0 balance=1 online=1 served=0 safe=0 win=0
+state 24 pending first=1 second=0 balance=1 online=1 served=1 safe=1 win=1
+state 25 pending first=1 second=0 balance=2 online=0 served=0 safe=0 win=0
+state 26 pending first=1 second=0 balance=2 online=0 served=1 safe=1 win=1
+state 27 pending first=1 second=0 balance=2 online=1 served=0 safe=0 win=0
+state 28 pending first=1 second=0 balance=2 online=1 served=1 safe=1 win=1
+state 29 pending first=1 second=0 balance=3 online=0 served=0 safe=0 win=0
+state 30 pending first=1 second=0 balance=3 online=0 served=1 safe=1 win=1
+state 31 pending first=1 second=0 balance=3 online=1 served=0 safe=0 win=0
+state 32 pending first=1 second=0 balance=3 online=1 served=1 safe=1 win=1
+state 33 pending first=2 second=0 balance=0 online=0 served=0 safe=0 win=0
+state 34 pending first=2 second=0 balance=0 online=0 served=1 safe=1 win=0
+state 35 pending first=2 second=0 balance=0 online=1 served=0 safe=0 win=0
+state 36 pending first=2 second=0 balance=0 online=1 served=1 safe=1 win=0
+state 37 pending first=2 second=0 balance=1 online=0 served=0 safe=0 win=0
+state 38 pending first=2 second=0 balance=1 online=0 served=1 safe=1 win=0
+state 39 pending first=2 second=0 balance=1 online=1 served=0 safe=0 win=0
+state 40 pending first=2 second=0 balance=1 online=1 served=1 safe=1 win=0
+state 41 pending first=2 second=0 balance=2 online=0 served=0 safe=0 win=0
+state 42 pending first=2 second=0 balance=2 online=0 served=1 safe=1 win=1
+state 43 pending first=2 second=0 balance=2 online=1 served=0 safe=0 win=0
+state 44 pending first=2 second=0 balance=2 online=1 served=1 safe=1 win=1
+state 45 pending first=2 second=0 balance=3 online=0 served=0 safe=0 win=0
+state 46 pending first=2 second=0 balance=3 online=0 served=1 safe=1 win=1
+state 47 pending first=2 second=0 balance=3 online=1 served=0 safe=0 win=0
+state 48 pending first=2 second=0 balance=3 online=1 served=1 safe=1 win=1
+menu 0 00 00 01 10 11
+menu 0 01 00 01 10 11
+menu 0 10 00 01 10 11
+menu 0 11 00 01 10 11
+menu 1 00 00 01 10 11
+menu 2 00 00 01 10 11
+menu 3 00 00 01 10 11
+menu 4 00 00 01 10 11
+menu 5 00 00 01 10 11
+menu 6 00 00 01 10 11
+menu 7 00 00 01 10 11
+menu 8 00 00 01 10 11
+menu 9 00 00 01 10 11
+menu 10 00 00 01 10 11
+menu 11 00 00 01 10 11
+menu 12 00 00 01 10 11
+menu 13 00 00 01 10 11
+menu 14 00 00 01 10 11
+menu 15 00 00 01 10 11
+menu 16 00 00 01 10 11
+menu 17 00 00 01 10 11
+menu 18 00 00 01 10 11
+menu 19 00 00 01 10 11
+menu 20 00 00 01 10 11
+menu 21 00 00 01 10 11
+menu 22 00 00 01 10 11
+menu 23 00 00 01 10 11
+menu 24 00 00 01 10 11
+menu 25 00 00 01 10 11
+menu 26 00 00 01 10 11
+menu 27 00 00 01 10 11
+menu 28 00 00 01 10 11
+menu 29 00 00 01 10 11
+menu 30 00 00 01 10 11
+menu 31 00 00 01 10 11
+menu 32 00 00 01 10 11
+menu 33 00 00 01 10 11
+menu 34 00 00 01 10 11
+menu 35 00 00 01 10 11
+menu 36 00 00 01 10 11
+menu 37 00 00 01 10 11
+menu 38 00 00 01 10 11
+menu 39 00 00 01 10 11
+menu 40 00 00 01 10 11
+menu 41 00 00 01 10 11
+menu 42 00 00 01 10 11
+menu 43 00 00 01 10 11
+menu 44 00 00 01 10 11
+menu 45 00 00 01 10 11
+menu 46 00 00 01 10 11
+menu 47 00 00 01 10 11
+menu 48 00 00 01 10 11
+step 0 00 00 0 16
+step 0 00 00 1 16
+step 0 00 01 0 16
+step 0 00 01 1 16
+step 0 00 10 0 16
+step 0 00 10 1 16
+step 0 00 11 0 16
+step 0 00 11 1 16
+step 0 01 00 0 16
+step 0 01 00 1 16
+step 0 01 01 0 16
+step 0 01 01 1 16
+step 0 01 10 0 16
+step 0 01 10 1 16
+step 0 01 11 0 16
+step 0 01 11 1 16
+step 0 10 00 0 48
+step 0 10 00 1 48
+step 0 10 01 0 48
+step 0 10 01 1 48
+step 0 10 10 0 48
+step 0 10 10 1 48
+step 0 10 11 0 48
+step 0 10 11 1 48
+step 0 11 00 0 48
+step 0 11 00 1 48
+step 0 11 01 0 48
+step 0 11 01 1 48
+step 0 11 10 0 48
+step 0 11 10 1 48
+step 0 11 11 0 48
+step 0 11 11 1 48
+step 1 00 00 0 1
+step 1 00 00 1 1
+step 1 00 01 0 1
+step 1 00 01 1 1
+step 1 00 10 0 1
+step 1 00 10 1 1
+step 1 00 11 0 1
+step 1 00 11 1 1
+step 2 00 00 0 2
+step 2 00 00 1 2
+step 2 00 01 0 2
+step 2 00 01 1 2
+step 2 00 10 0 2
+step 2 00 10 1 2
+step 2 00 11 0 2
+step 2 00 11 1 2
+step 3 00 00 0 1
+step 3 00 00 1 3
+step 3 00 01 0 1
+step 3 00 01 1 3
+step 3 00 10 0 1
+step 3 00 10 1 3
+step 3 00 11 0 1
+step 3 00 11 1 3
+step 4 00 00 0 2
+step 4 00 00 1 4
+step 4 00 01 0 2
+step 4 00 01 1 4
+step 4 00 10 0 2
+step 4 00 10 1 4
+step 4 00 11 0 2
+step 4 00 11 1 4
+step 5 00 00 0 5
+step 5 00 00 1 5
+step 5 00 01 0 5
+step 5 00 01 1 5
+step 5 00 10 0 5
+step 5 00 10 1 5
+step 5 00 11 0 5
+step 5 00 11 1 5
+step 6 00 00 0 6
+step 6 00 00 1 6
+step 6 00 01 0 6
+step 6 00 01 1 6
+step 6 00 10 0 6
+step 6 00 10 1 6
+step 6 00 11 0 6
+step 6 00 11 1 6
+step 7 00 00 0 5
+step 7 00 00 1 7
+step 7 00 01 0 5
+step 7 00 01 1 7
+step 7 00 10 0 5
+step 7 00 10 1 7
+step 7 00 11 0 5
+step 7 00 11 1 7
+step 8 00 00 0 6
+step 8 00 00 1 8
+step 8 00 01 0 6
+step 8 00 01 1 8
+step 8 00 10 0 6
+step 8 00 10 1 8
+step 8 00 11 0 6
+step 8 00 11 1 8
+step 9 00 00 0 9
+step 9 00 00 1 9
+step 9 00 01 0 9
+step 9 00 01 1 9
+step 9 00 10 0 9
+step 9 00 10 1 9
+step 9 00 11 0 9
+step 9 00 11 1 9
+step 10 00 00 0 10
+step 10 00 00 1 10
+step 10 00 01 0 10
+step 10 00 01 1 10
+step 10 00 10 0 10
+step 10 00 10 1 10
+step 10 00 11 0 10
+step 10 00 11 1 10
+step 11 00 00 0 9
+step 11 00 00 1 11
+step 11 00 01 0 9
+step 11 00 01 1 11
+step 11 00 10 0 9
+step 11 00 10 1 11
+step 11 00 11 0 9
+step 11 00 11 1 11
+step 12 00 00 0 10
+step 12 00 00 1 12
+step 12 00 01 0 10
+step 12 00 01 1 12
+step 12 00 10 0 10
+step 12 00 10 1 12
+step 12 00 11 0 10
+step 12 00 11 1 12
+step 13 00 00 0 13
+step 13 00 00 1 13
+step 13 00 01 0 13
+step 13 00 01 1 13
+step 13 00 10 0 13
+step 13 00 10 1 13
+step 13 00 11 0 13
+step 13 00 11 1 13
+step 14 00 00 0 14
+step 14 00 00 1 14
+step 14 00 01 0 14
+step 14 00 01 1 14
+step 14 00 10 0 14
+step 14 00 10 1 14
+step 14 00 11 0 14
+step 14 00 11 1 14
+step 15 00 00 0 13
+step 15 00 00 1 15
+step 15 00 01 0 13
+step 15 00 01 1 15
+step 15 00 10 0 13
+step 15 00 10 1 15
+step 15 00 11 0 13
+step 15 00 11 1 15
+step 16 00 00 0 14
+step 16 00 00 1 16
+step 16 00 01 0 14
+step 16 00 01 1 16
+step 16 00 10 0 14
+step 16 00 10 1 16
+step 16 00 11 0 14
+step 16 00 11 1 16
+step 17 00 00 0 1
+step 17 00 00 1 1
+step 17 00 01 0 1
+step 17 00 01 1 1
+step 17 00 10 0 1
+step 17 00 10 1 1
+step 17 00 11 0 1
+step 17 00 11 1 1
+step 18 00 00 0 1
+step 18 00 00 1 1
+step 18 00 01 0 1
+step 18 00 01 1 1
+step 18 00 10 0 1
+step 18 00 10 1 1
+step 18 00 11 0 1
+step 18 00 11 1 1
+step 19 00 00 0 1
+step 19 00 00 1 3
+step 19 00 01 0 1
+step 19 00 01 1 3
+step 19 00 10 0 1
+step 19 00 10 1 3
+step 19 00 11 0 1
+step 19 00 11 1 3
+step 20 00 00 0 1
+step 20 00 00 1 4
+step 20 00 01 0 1
+step 20 00 01 1 4
+step 20 00 10 0 1
+step 20 00 10 1 3
+step 20 00 11 0 1
+step 20 00 11 1 3
+step 21 00 00 0 5
+step 21 00 00 1 5
+step 21 00 01 0 5
+step 21 00 01 1 5
+step 21 00 10 0 1
+step 21 00 10 1 1
+step 21 00 11 0 1
+step 21 00 11 1 1
+step 22 00 00 0 5
+step 22 00 00 1 5
+step 22 00 01 0 5
+step 22 00 01 1 5
+step 22 00 10 0 2
+step 22 00 10 1 2
+step 22 00 11 0 2
+step 22 00 11 1 2
+step 23 00 00 0 5
+step 23 00 00 1 7
+step 23 00 01 0 5
+step 23 00 01 1 7
+step 23 00 10 0 1
+step 23 00 10 1 3
+step 23 00 11 0 1
+step 23 00 11 1 3
+step 24 00 00 0 5
+step 24 00 00 1 8
+step 24 00 01 0 5
+step 24 00 01 1 8
+step 24 00 10 0 2
+step 24 00 10 1 4
+step 24 00 11 0 2
+step 24 00 11 1 4
+step 25 00 00 0 9
+step 25 00 00 1 9
+step 25 00 01 0 9
+step 25 00 01 1 9
+step 25 00 10 0 5
+step 25 00 10 1 5
+step 25 00 11 0 5
+step 25 00 11 1 5
+step 26 00 00 0 9
+step 26 00 00 1 9
+step 26 00 01 0 9
+step 26 00 01 1 9
+step 26 00 10 0 6
+step 26 00 10 1 6
+step 26 00 11 0 6
+step 26 00 11 1 6
+step 27 00 00 0 9
+step 27 00 00 1 11
+step 27 00 01 0 9
+step 27 00 01 1 11
+step 27 00 10 0 5
+step 27 00 10 1 7
+step 27 00 11 0 5
+step 27 00 11 1 7
+step 28 00 00 0 9
+step 28 00 00 1 12
+step 28 00 01 0 9
+step 28 00 01 1 12
+step 28 00 10 0 6
+step 28 00 10 1 8
+step 28 00 11 0 6
+step 28 00 11 1 8
+step 29 00 00 0 13
+step 29 00 00 1 13
+step 29 00 01 0 13
+step 29 00 01 1 13
+step 29 00 10 0 9
+step 29 00 10 1 9
+step 29 00 11 0 9
+step 29 00 11 1 9
+step 30 00 00 0 13
+step 30 00 00 1 13
+step 30 00 01 0 13
+step 30 00 01 1 13
+step 30 00 10 0 10
+step 30 00 10 1 10
+step 30 00 11 0 10
+step 30 00 11 1 10
+step 31 00 00 0 13
+step 31 00 00 1 15
+step 31 00 01 0 13
+step 31 00 01 1 15
+step 31 00 10 0 9
+step 31 00 10 1 11
+step 31 00 11 0 9
+step 31 00 11 1 11
+step 32 00 00 0 13
+step 32 00 00 1 16
+step 32 00 01 0 13
+step 32 00 01 1 16
+step 32 00 10 0 10
+step 32 00 10 1 12
+step 32 00 11 0 10
+step 32 00 11 1 12
+step 33 00 00 0 17
+step 33 00 00 1 17
+step 33 00 01 0 17
+step 33 00 01 1 17
+step 33 00 10 0 17
+step 33 00 10 1 17
+step 33 00 11 0 17
+step 33 00 11 1 17
+step 34 00 00 0 17
+step 34 00 00 1 17
+step 34 00 01 0 17
+step 34 00 01 1 17
+step 34 00 10 0 17
+step 34 00 10 1 17
+step 34 00 11 0 17
+step 34 00 11 1 17
+step 35 00 00 0 17
+step 35 00 00 1 19
+step 35 00 01 0 17
+step 35 00 01 1 19
+step 35 00 10 0 17
+step 35 00 10 1 19
+step 35 00 11 0 17
+step 35 00 11 1 19
+step 36 00 00 0 17
+step 36 00 00 1 20
+step 36 00 01 0 17
+step 36 00 01 1 20
+step 36 00 10 0 17
+step 36 00 10 1 19
+step 36 00 11 0 17
+step 36 00 11 1 19
+step 37 00 00 0 21
+step 37 00 00 1 21
+step 37 00 01 0 21
+step 37 00 01 1 21
+step 37 00 10 0 17
+step 37 00 10 1 17
+step 37 00 11 0 17
+step 37 00 11 1 17
+step 38 00 00 0 21
+step 38 00 00 1 21
+step 38 00 01 0 21
+step 38 00 01 1 21
+step 38 00 10 0 18
+step 38 00 10 1 18
+step 38 00 11 0 18
+step 38 00 11 1 18
+step 39 00 00 0 21
+step 39 00 00 1 23
+step 39 00 01 0 21
+step 39 00 01 1 23
+step 39 00 10 0 17
+step 39 00 10 1 19
+step 39 00 11 0 17
+step 39 00 11 1 19
+step 40 00 00 0 21
+step 40 00 00 1 24
+step 40 00 01 0 21
+step 40 00 01 1 24
+step 40 00 10 0 18
+step 40 00 10 1 20
+step 40 00 11 0 18
+step 40 00 11 1 20
+step 41 00 00 0 25
+step 41 00 00 1 25
+step 41 00 01 0 25
+step 41 00 01 1 25
+step 41 00 10 0 21
+step 41 00 10 1 21
+step 41 00 11 0 21
+step 41 00 11 1 21
+step 42 00 00 0 25
+step 42 00 00 1 25
+step 42 00 01 0 25
+step 42 00 01 1 25
+step 42 00 10 0 22
+step 42 00 10 1 22
+step 42 00 11 0 22
+step 42 00 11 1 22
+step 43 00 00 0 25
+step 43 00 00 1 27
+step 43 00 01 0 25
+step 43 00 01 1 27
+step 43 00 10 0 21
+step 43 00 10 1 23
+step 43 00 11 0 21
+step 43 00 11 1 23
+step 44 00 00 0 25
+step 44 00 00 1 28
+step 44 00 01 0 25
+step 44 00 01 1 28
+step 44 00 10 0 22
+step 44 00 10 1 24
+step 44 00 11 0 22
+step 44 00 11 1 24
+step 45 00 00 0 29
+step 45 00 00 1 29
+step 45 00 01 0 29
+step 45 00 01 1 29
+step 45 00 10 0 25
+step 45 00 10 1 25
+step 45 00 11 0 25
+step 45 00 11 1 25
+step 46 00 00 0 29
+step 46 00 00 1 29
+step 46 00 01 0 29
+step 46 00 01 1 29
+step 46 00 10 0 26
+step 46 00 10 1 26
+step 46 00 11 0 26
+step 46 00 11 1 26
+step 47 00 00 0 29
+step 47 00 00 1 31
+step 47 00 01 0 29
+step 47 00 01 1 31
+step 47 00 10 0 25
+step 47 00 10 1 27
+step 47 00 11 0 25
+step 47 00 11 1 27
+step 48 00 00 0 29
+step 48 00 00 1 32
+step 48 00 01 0 29
+step 48 00 01 1 32
+step 48 00 10 0 26
+step 48 00 10 1 28
+step 48 00 11 0 26
+step 48 00 11 1 28
+permit 0 00 00 01 10 11
+permit 0 01 00 01 10 11
+permit 0 10 00 01 10 11
+permit 0 11 00 01 10 11
+permit 2 00 00 01 10 11
+permit 4 00 00 01 10 11
+permit 6 00 00 01 10 11
+permit 8 00 00 01 10 11
+permit 10 00 00 01 10 11
+permit 12 00 00 01 10 11
+permit 14 00 00 01 10 11
+permit 16 00 00 01 10 11
+permit 22 00 10 11
+permit 24 00 10 11
+permit 26 00 10 11
+permit 28 00 10 11
+permit 30 00 10 11
+permit 32 00 10 11
+permit 42 00 10 11
+permit 44 00 10 11
+permit 46 00 10 11
+permit 48 00 10 11
+initial 0
+witness none
+say Transfer reserve. Guest 1 needs 2 ticks to reach its receiver and guest 2 needs 0 ticks. The custodian holds 3 service units in reserve. At every tick the host may take ordinary supply offline, and it then stays offline.
+say The solver ran the arena's own step and safety functions over 49 states. Continuous service can be guaranteed from 19 of them.
+say A reserve of 3 is sufficient. The guarantee holds from the moment before any request, whichever guests ask.
+say If neither guest asks to transfer: guest 1 has 0 ticks of transfer left, guest 2 has 0 ticks, the reserve holds 3 units, ordinary supply is online and service has been continuous. At the next tick the custodian may draw that tick's service from the reserve or rely on the host's ordinary supply (permitted controls: 00 01 10 11).
+say If guest 2 asks to transfer: guest 1 has 0 ticks of transfer left, guest 2 has 0 ticks, the reserve holds 3 units, ordinary supply is online and service has been continuous. At the next tick the custodian may draw that tick's service from the reserve or rely on the host's ordinary supply (permitted controls: 00 01 10 11).
+say If guest 1 asks to transfer: guest 1 has 2 ticks of transfer left, guest 2 has 0 ticks, the reserve holds 3 units, ordinary supply is online and service has been continuous. At the next tick the custodian must draw that tick's service from the reserve (permitted controls: 10 11).
+say If both guests ask to transfer: guest 1 has 2 ticks of transfer left, guest 2 has 0 ticks, the reserve holds 3 units, ordinary supply is online and service has been continuous. At the next tick the custodian must draw that tick's service from the reserve (permitted controls: 10 11).
+end
