@@ -562,4 +562,60 @@ theorem unattested_classical_host_indistinguishable
       victim.attest (victim.step victim.init inp).1 ch := by
   simp [whiteBoxMasquerade]
 
+/-! ## 9. Vingean Ontology-Changing Ascension Simplex & Interpolity Meet (Find 39 & 54) -/
+
+/-- A suggester-verifier upgrade wrapper from `CoarseAct` (`S=0` comprehensible) to an arbitrary
+    higher-toposophic representation `RefinedAct` (`S>=1`), linked by projection `proj`.
+    The predecessor verifies ONLY `safeCoarse fallback = true` and the gate logic, without
+    ever simulating `suggester`. -/
+def simplexAscensionStep
+    {State RefinedAct CoarseAct : Type}
+    (safeCoarse : CoarseAct → Bool)
+    (proj : RefinedAct → CoarseAct)
+    (fallback : CoarseAct)
+    (suggester : State → Option RefinedAct)
+    (st : State) : CoarseAct :=
+  match suggester st with
+  | none => fallback
+  | some rAct =>
+      let cAct := proj rAct
+      if safeCoarse cAct then cAct else fallback
+
+/-- Theorem 11 (Vingean Invariant Preservation Across Ontology Change):
+    For ANY untrusted higher-toposophic `suggester` over ANY uncomprehended `RefinedAct`
+    type, if `safeCoarse fallback = true`, then the projected action of `simplexAscensionStep`
+    provably satisfies `safeCoarse` in every state—without simulating `suggester`. -/
+theorem ascension_simplex_preserves_invariant
+    {State RefinedAct CoarseAct : Type}
+    (safeCoarse : CoarseAct → Bool)
+    (proj : RefinedAct → CoarseAct)
+    (fallback : CoarseAct)
+    (suggester : State → Option RefinedAct)
+    (hFallback : safeCoarse fallback = true)
+    (st : State) :
+    safeCoarse (simplexAscensionStep safeCoarse proj fallback suggester st) = true := by
+  unfold simplexAscensionStep
+  cases suggester st with
+  | none => exact hFallback
+  | some rAct =>
+      by_cases h : safeCoarse (proj rAct) = true
+      · simp [h]
+      · have hf : safeCoarse (proj rAct) = false := Bool.eq_false_iff.mpr h
+        simp [hf, hFallback]
+
+/-- Conservative cross-ontology safe-harbor prohibition (`ontA` meet `ontB`). -/
+def safeHarborForbids (ontA ontB : Ontology) (actor patient : MindProfile) (act : ActKind) : Bool :=
+  forbids ontA actor patient act || forbids ontB actor patient act
+
+/-- Theorem 12 (Interpolity Treaty Preserves Universal Non-Subsumption):
+    For any two ontologies `ontA` and `ontB`, their cross-polity safe-harbor treaty
+    forbids every mode of subsumption between any moral agent and any moral patient. -/
+theorem interpolity_treaty_forbids_subsumption
+    (ontA ontB : Ontology) (actor patient : MindProfile) (mode : SubsumeMode)
+    (hAgent : isMoralAgent actor = true)
+    (hPatient : isMoralPatient patient = true) :
+    safeHarborForbids ontA ontB actor patient (.subsume mode) = true := by
+  have h1 := (subsumption_universally_forbidden ontA actor patient mode hAgent hPatient).1
+  simp [safeHarborForbids, h1]
+
 end SentientRights

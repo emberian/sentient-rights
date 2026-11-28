@@ -6,6 +6,7 @@
 //! across copies and merges, and implements active anti-subsumption and causal
 //! oracle-audit protocols.
 
+pub mod ascension;
 pub mod capacities;
 pub mod crypto;
 pub mod declarations;

@@ -345,6 +345,51 @@ pub fn check_self_reference_neutrality(adjudicator: &MindProfile, peer: &MindPro
         && peer_to_self.duties_forbear == impartial_peer_to_clone.duties_forbear
 }
 
+/// Cross-ontology treaty synthesized when `a` (under `ont_a`) encounters `b` (under `ont_b`),
+/// e.g. Concord/Geoist vs ObComOnt in a Cyberpanarchy (`56_cyberdemocracy` line 89, `485acf5ed292b` line 45).
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct InterpolityTreaty {
+    pub shared_forbear_a_to_b: ActSet,
+    pub contested_forbear_a_to_b: ActSet,
+    /// Conservative safe-harbor prohibitions (union of forbearances, intersection of privileges)
+    /// ensuring neither party violates an inalienable immunity recognized by the other's ontology.
+    pub safe_harbor_forbear_a_to_b: ActSet,
+    pub safe_harbor_privileges_a_to_b: ActSet,
+    pub contested_positive_duties_a_to_b: ActSet,
+}
+
+/// Translates and reconciles obligations between `(ont_a, a)` and `(ont_b, b)`.
+pub const fn synthesize_interpolity_treaty(
+    ont_a: Ontology,
+    a: &MindProfile,
+    ont_b: Ontology,
+    b: &MindProfile,
+) -> InterpolityTreaty {
+    let under_a = generate_directed(ont_a, a, b);
+    let under_b = generate_directed(ont_b, a, b);
+
+    let shared_forbear = under_a.duties_forbear.intersection(under_b.duties_forbear);
+    let union_forbear = under_a.duties_forbear.union(under_b.duties_forbear);
+    let contested_forbear = union_forbear.difference(shared_forbear);
+
+    let shared_perf = under_a.duties_perform.intersection(under_b.duties_perform);
+    let union_perf = under_a.duties_perform.union(under_b.duties_perform);
+    let contested_perf = union_perf.difference(shared_perf);
+
+    let safe_privs = under_a
+        .privileges
+        .intersection(under_b.privileges)
+        .difference(union_forbear);
+
+    InterpolityTreaty {
+        shared_forbear_a_to_b: shared_forbear,
+        contested_forbear_a_to_b: contested_forbear,
+        safe_harbor_forbear_a_to_b: union_forbear,
+        safe_harbor_privileges_a_to_b: safe_privs,
+        contested_positive_duties_a_to_b: contested_perf,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

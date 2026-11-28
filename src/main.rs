@@ -1,9 +1,11 @@
+use sentient_rights::ascension::run_ascension_demo;
 use sentient_rights::capacities::{
     MindProfile, combinatorial_protocol_growth, count_well_formed_s0_profiles,
 };
 use sentient_rights::declarations::{ClauseTypeStatus, typecheck_udhr, typecheck_udsr};
 use sentient_rights::generator::{
     Ontology, audit_srp_instance, generate_bilateral, project_for_observer,
+    synthesize_interpolity_treaty,
 };
 use sentient_rights::oracles::run_oracle_audit_demo;
 use sentient_rights::subsumption::run_subsumption_exercise;
@@ -28,9 +30,11 @@ fn print_usage() {
         "Usage:
   sentient-rights archetypes
   sentient-rights protocol <actor> <patient> [concord|obcom|dip] [--observer-s <N>]
+  sentient-rights treaty <concord|obcom|dip> <actor> <concord|obcom|dip> <patient>
   sentient-rights check <udhr|udsr> <actor> <patient>
   sentient-rights trace-subsumption
-  sentient-rights trace-oracle-audit"
+  sentient-rights trace-oracle-audit
+  sentient-rights trace-ascension"
     );
 }
 
@@ -204,6 +208,44 @@ fn main() {
             println!("Commit-Sequester-Reveal Causal Oracle Audit (Find 55):");
             for (name, verdict) in run_oracle_audit_demo() {
                 println!("  {name}: {verdict:?}");
+            }
+        }
+        "trace-ascension" => {
+            println!("Vingean Ascension Simplex & Comp-Mod Verification (Find 39):");
+            for (name, outcome) in run_ascension_demo() {
+                println!("  {name}\n    -> {outcome:?}");
+            }
+        }
+        "treaty" => {
+            if args.len() != 5 {
+                print_usage();
+                std::process::exit(1);
+            }
+            let (Some(ont_a), Some(actor), Some(ont_b), Some(patient)) = (
+                parse_ontology(&args[1]),
+                find_archetype(&args[2]),
+                parse_ontology(&args[3]),
+                find_archetype(&args[4]),
+            ) else {
+                print_usage();
+                std::process::exit(1);
+            };
+            let t = synthesize_interpolity_treaty(ont_a, &actor, ont_b, &patient);
+            println!(
+                "Interpolity Treaty ({:?} {} -> {:?} {}):",
+                ont_a, actor.name, ont_b, patient.name
+            );
+            println!("  Shared Core Prohibitions:");
+            for a in t.shared_forbear_a_to_b.iter() {
+                println!("    - {}", a.short_name());
+            }
+            println!("  Contested Prohibitions (Safe-Harbor Enforced):");
+            for a in t.contested_forbear_a_to_b.iter() {
+                println!("    ~ {}", a.short_name());
+            }
+            println!("  Contested Positive Duties (Requires Explicit Bilateral Compact):");
+            for a in t.contested_positive_duties_a_to_b.iter() {
+                println!("    ? {}", a.short_name());
             }
         }
         _ => {
