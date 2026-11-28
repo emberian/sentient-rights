@@ -1,16 +1,11 @@
 module
 
-public import Mathlib.Data.Finset.Basic
-public import Mathlib.Order.FixedPoints
-public import Mathlib.Data.Rat.Defs
-
-@[expose] public section
-
-namespace SentientRights
-
-/-- Root namespace for the Wave 2 Sentient Rights programme (Lean 4.36.0 + Mathlib). -/
-def programmeVersion : String := "0.2.0"
-
-end SentientRights
-
-end
+public import SentientRights.Core.Encounter
+public import SentientRights.Core.LegalState
+public import SentientRights.Core.Constitution
+public import SentientRights.Synthesis.Finite
+public import SentientRights.Synthesis.Contracts
+public import SentientRights.Refinement.Alternating
+public import SentientRights.ConsentAndBounds.EpistemicConsent
+public import SentientRights.ConsentAndBounds.ShadowAndCustody
+public import SentientRights.ConsentAndBounds.CopyAndIncompleteness
