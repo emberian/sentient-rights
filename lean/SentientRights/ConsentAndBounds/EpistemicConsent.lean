@@ -3,6 +3,8 @@ module
 public import Mathlib.Data.Rat.Defs
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Logic.Function.Iterate
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Tactic.Positivity
 
@@ -113,6 +115,31 @@ def gatedDecision (live supplied : Tag) (exercise : Bool) (x : Act) (p : Prover 
     (i : Fin (v.extraSeeds+1)) : Bool :=
   exercise && decide (supplied = live) && ((v.check supplied x i).run p []).1
 
+theorem gatedProb_counts_exercises (live supplied : Tag) (exercise : Bool) (x : Act)
+    (p : Prover Q R) :
+    v.gatedProb live supplied exercise x p =
+      ((Finset.univ.filter fun i => v.gatedDecision live supplied exercise x p i).card : ℚ) /
+        (v.extraSeeds + 1 : Nat) := by
+  by_cases eq : supplied = live <;> cases exercise <;>
+    simp [gatedProb, gatedDecision, acceptProb, eq]
+
+theorem different_bound_state_rejected (b : StateBinding State Tag) {s t : State}
+    (different : t ≠ s) (exercise : Bool) (x : Act) (p : Prover Q R) :
+    v.gatedProb (b.commit s) (b.commit t) exercise x p = 0 := by
+  simp [gatedProb, b.binding.ne different]
+
+/-- Private prover coins independent of the verifier tape select unrestricted adaptive
+strategies, including their proposed inputs. Any finite rational mixture inherits the bound. -/
+theorem randomized_prover_soundness {Coin : Type} (coins : Finset Coin) (mass : Coin → ℚ)
+    (nonneg : ∀ i ∈ coins, 0 ≤ mass i) (total : ∑ i ∈ coins, mass i = 1)
+    (live : Tag) (x : Act) (ε : ℚ) (bound : ∀ tag exercise p, v.gatedProb live tag exercise x p ≤ ε)
+    (tag : Coin → Tag) (exercise : Coin → Bool) (prover : Coin → Prover Q R) :
+    ∑ i ∈ coins, mass i * v.gatedProb live (tag i) (exercise i) x (prover i) ≤ ε := by
+  calc
+    _ ≤ ∑ i ∈ coins, mass i * ε :=
+      Finset.sum_le_sum fun i hi => mul_le_mul_of_nonneg_left (bound ..) (nonneg i hi)
+    _ = ε := by rw [← Finset.sum_mul, total, one_mul]
+
 theorem deterministic_verification_bridges_quotient (b : StateBinding State Tag)
     (safe : State → Act → Bool) (x : Act) (honest : State → Prover Q R)
     (budget : Nat) (bounded : v.WithinBudget budget)
@@ -130,6 +157,9 @@ theorem deterministic_verification_bridges_quotient (b : StateBinding State Tag)
   · simp [gatedDecision, eq]
 
 end InteractiveVerifier
+
+export InteractiveVerifier (interactive_verification_bridges_quotient
+  deterministic_verification_bridges_quotient)
 
 /-- An authenticated Boolean register with a certificate claiming its value. -/
 def registerVerifier : InteractiveVerifier Bool Unit Unit Bool :=
@@ -197,6 +227,72 @@ theorem row_audit_bound_is_attained (n : Nat) (bad : Fin (n+1)) :
       Finset.univ.erase bad := by ext; simp
   rw [eq]
   simp
+
+/-- A direct checker can adaptively read cells but receives no certificate. Following
+its all-false path gives the exact list of reads charged on this input. -/
+def VerificationTree.blankReads {Index} : VerificationTree Index Bool → List Index
+  | .finish _ _ => []
+  | .query i next => i :: (next false).blankReads
+
+private theorem blank_path_stable {Index} (tree : VerificationTree Index Bool)
+    (table : Index → Bool) (h : List (Index × Bool))
+    (same : ∀ i ∈ tree.blankReads, table i = false) :
+    tree.run (fun _ => table) h = tree.run (fun _ _ => false) h := by
+  induction tree generalizing h with
+  | finish => rfl
+  | query i next ih =>
+    have here : table i = false := same i List.mem_cons_self
+    have tail := ih false ((i, false) :: h) (fun j hj => same j (List.mem_cons_of_mem _ hj))
+    simp [VerificationTree.run, here, tail]
+
+private theorem blank_reads_within_cost {Index} (tree : VerificationTree Index Bool)
+    (h : List (Index × Bool)) :
+    tree.blankReads.length ≤ (tree.run (fun _ _ => false) h).2 := by
+  induction tree generalizing h with
+  | finish => exact Nat.zero_le _
+  | query i next ih => exact Nat.succ_le_succ (ih false ((i, false) :: h))
+
+theorem direct_search_query_lower_bound (n : Nat) (tree : VerificationTree (Fin n) Bool)
+    (exactSearch : ∀ table : Fin n → Bool,
+      (tree.run (fun _ => table) []).1 = true ↔ ∃ i, table i = true) :
+    n ≤ (tree.run (fun _ _ => false) []).2 := by
+  have covers : Finset.univ ⊆ tree.blankReads.toFinset := by
+    intro i _
+    apply List.mem_toFinset.mpr
+    by_contra missed
+    let singleton := fun j : Fin n => decide (j = i)
+    have stable := blank_path_stable tree singleton [] (fun j hj => by
+      have ne : j ≠ i := fun eq => missed (eq ▸ hj)
+      simp [singleton, ne])
+    have yes := (exactSearch singleton).2 ⟨i, by simp [singleton]⟩
+    rw [stable] at yes
+    obtain ⟨_, bad⟩ := (exactSearch (fun _ => false)).1 yes
+    contradiction
+  have lower := (Finset.card_le_card covers).trans (List.toFinset_card_le _)
+  exact (by simpa using lower : n ≤ tree.blankReads.length).trans (blank_reads_within_cost tree [])
+
+/-- A state binding supplies an authenticated random-access cell read. On the same
+existential search problem, verification takes three primitive operations (tag match,
+witness query, cell read) for arbitrarily many columns. Direct exact search takes n
+reads in the worst case. Tags and indices are atomic in this query-cost model. -/
+theorem bounded_witness_vs_direct_search {Tag} [DecidableEq Tag] (n : Nat)
+    (b : StateBinding (Fin n → Bool) Tag) (read : Tag → Fin n → Bool)
+    (authentic : ∀ table i, read (b.commit table) i = table i) :
+    let v : InteractiveVerifier Tag Unit Unit (Fin n) :=
+      ⟨0, fun tag _ _ => .query () (fun i => .finish (read tag i) 1)⟩
+    v.WithinBudget 3 ∧
+    (∀ table, (∃ i, table i = true) ↔ ∃ p,
+      v.gatedDecision (b.commit table) (b.commit table) true () p 0 = true) ∧
+    ∀ tree : VerificationTree (Fin n) Bool,
+      (∀ table : Fin n → Bool, (tree.run (fun _ => table) []).1 = true ↔ ∃ i, table i = true) →
+      n ≤ (tree.run (fun _ _ => false) []).2 := by
+  refine ⟨fun _ _ _ _ => by rfl, ?_, direct_search_query_lower_bound n⟩
+  intro table
+  constructor
+  · rintro ⟨i, hit⟩
+    exact ⟨fun _ _ => i, by simp [InteractiveVerifier.gatedDecision, VerificationTree.run, authentic, hit]⟩
+  · rintro ⟨p, accepted⟩
+    exact ⟨p [] (), by simpa [InteractiveVerifier.gatedDecision, VerificationTree.run, authentic] using accepted⟩
 
 section Fiduciary
 
